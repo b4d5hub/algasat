@@ -1,0 +1,17 @@
+{% load static ui %}
+<section class="map-panel" id="map-panel" tabindex="-1" aria-labelledby="map-heading">
+  <header class="map-toolbar">
+    <h2 id="map-heading">{% include "parts/icon.html" with icon="map" %}{% t "map.title" %}</h2>
+    <div class="map-controls" role="group" aria-label="{% t 'map.title' %}" hidden>
+      <button type="button" data-map-action="satellite" aria-label="{% t 'home.coast' %}" title="{% t 'home.coast' %}" aria-pressed="false">{% include "parts/icon.html" with icon="layers" %}</button>
+      <button type="button" data-map-action="in" aria-label="{% t 'map.zoom_in' %}">{% include "parts/icon.html" with icon="plus" %}</button>
+      <button type="button" data-map-action="out" aria-label="{% t 'map.zoom_out' %}">{% include "parts/icon.html" with icon="minus" %}</button>
+      <button type="button" data-map-action="fit" aria-label="{% t 'map.fit' %}">{% include "parts/icon.html" with icon="locate" %}</button>
+    </div>
+  </header>
+  <div class="zone-map" data-land="{% static 'geo/land.json' %}" data-icons="{% static 'img/icons.svg' %}" data-satellite="{% static 'img/souss-massa.jpg' %}">
+    <p class="map-fallback" role="status">{% t "map.error" %}</p>
+  </div>
+  {% if map_data.editor %}<p class="map-caption">{% t "zone.map_hint" %}</p>{% endif %}
+</section>
+{{ map_data|json_script:"map-data" }}

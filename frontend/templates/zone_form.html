@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% load ui l10n %}
+{% block title %}{% if item %}{% t "zone.edit" %}{% else %}{% t "zone.add" %}{% endif %} · AlgaSat{% endblock %}
+{% block head %}{% if not full %}{% include "parts/map_head.html" %}{% endif %}{% endblock %}
+{% block content %}
+<div class="wrap workspace">
+  {% if onboarding %}{% include "parts/steps.html" %}{% endif %}
+  <header class="page-header">
+    {% if not onboarding %}<a class="back" href="{% if item %}{% url 'zone' item.pk %}{% else %}{% url 'dashboard' %}{% endif %}">{% include "parts/icon.html" with icon="back" %}{% t "action.back" %}</a>{% endif %}
+    <h1>{% if item %}{% t "zone.edit" %}{% elif onboarding %}{% t "setup.first" %}{% else %}{% t "zone.add" %}{% endif %}</h1>
+    {% if not full %}<p>{% t "zone.coords" %}</p>{% endif %}
+  </header>
+  {% if full %}
+    <section class="surface stack"><p>{% t "dash.limit" %}</p><a href="{% url 'pricing' %}" class="btn">{% t "nav.pricing" %}</a></section>
+  {% else %}
+    <a class="map-jump editor-jump" href="#map-panel">{% t "dash.map_link" %}{% include "parts/icon.html" with icon="down" %}</a>
+    <form class="map-layout" method="post" data-pending>
+      {% csrf_token %}
+      <div class="surface stack">
+        {% include "parts/errors.html" %}
+        {% include "parts/field.html" with field=form.name label="zone.name" %}
+        <div class="form-grid">
+          {% include "parts/field.html" with field=form.latitude label="zone.latitude" %}
+          {% include "parts/field.html" with field=form.longitude label="zone.longitude" %}
+        </div>
+        <div class="field">
+          <label for="id_size">{% t "zone.size" %}</label><output for="id_size" id="box-size" dir="ltr">{{ form.size.value }} × {{ form.size.value }} km</output>
+          {{ form.size }}
+          <a id="size-limit" class="limit" href="{% url 'pricing' %}">{% t "zone.bounds" minimum=minimum maximum=active_plan.maximum %}</a>
+          {% if form.size.errors %}<ul id="{{ form.size.auto_id }}_error" class="field-errors">{% for error in form.size.errors %}<li>{{ error }}</li>{% endfor %}</ul>{% endif %}
+        </div>
+        {% if suggestion %}
+        <div class="notice suggestion">
+          <bdi>{{ suggestion.0|unlocalize }}, {{ suggestion.1|unlocalize }}</bdi>
+          <button class="btn quiet" name="suggestion" value="{{ suggestion.0|unlocalize }};{{ suggestion.1|unlocalize }}" type="submit">{% t "zone.suggestion" %}</button>
+        </div>
+        {% endif %}
+        {% if item and item.baseline != 'pending' %}<p class="hint">{% t "zone.reset" %}</p>{% endif %}
+        <button class="btn" type="submit">{% t "action.save" %}</button>
+      </div>
+      {% include "parts/map.html" %}
+    </form>
+  {% endif %}
+</div>
+{% endblock %}
+{% block scripts %}{% if not full %}{% include "parts/map_scripts.html" %}{% endif %}{% endblock %}

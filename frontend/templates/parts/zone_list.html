@@ -1,0 +1,15 @@
+{% load ui %}
+<ul class="zone-list">
+  {% for item in items %}
+  <li><a href="{% url 'zone' item.zone.pk %}">
+    <div>
+      <strong dir="auto">{{ item.zone.name }}</strong>
+      {% include "parts/status.html" with status=item.status %}
+      {% if item.last %}
+      <p>{% if item.age == 0 %}{% t "zone.today" %}{% else %}{% t "zone.age" days=item.age %}{% endif %} · {% t "zone.quality" %} <bdi>{{ item.last.quality|percent }}</bdi></p>
+      {% endif %}
+    </div>
+    {% include "parts/icon.html" with icon="arrow" %}
+  </a></li>
+  {% endfor %}
+</ul>

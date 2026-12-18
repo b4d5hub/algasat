@@ -1,0 +1,6 @@
+{% load ui %}
+<ol class="steps" aria-label="{% t 'setup.title' %}">
+  <li {% if step == 1 %}aria-current="step"{% endif %}><strong>1</strong>{% t "setup.first" %}</li>
+  <li {% if step == 2 %}aria-current="step"{% endif %}><strong>2</strong>{% t "setup.channels" %}</li>
+  <li {% if step == 3 %}aria-current="step"{% endif %}><strong>3</strong>{% t "setup.test" %}</li>
+</ol>

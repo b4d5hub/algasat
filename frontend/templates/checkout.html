@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block title %}{% t "billing.title" %} · AlgaSat{% endblock %}
+{% block content %}
+<div class="wrap workspace">
+  <header class="page-header">
+    <a class="back" href="{% url 'pricing' %}">{% include "parts/icon.html" with icon="back" %}{% t "nav.pricing" %}</a>
+    <h1>{% t "billing.title" %}</h1>
+  </header>
+  {% if simulated %}<p class="notice warning">{% t "billing.simulated" %}</p>{% endif %}
+  {% if conflict %}<p class="notice error" role="alert">{% t "billing.conflict" %}</p>{% endif %}
+  <div class="columns">
+    <section class="surface stack">
+      <h2><bdi>{{ plan.name }}</bdi></h2>
+      {% if simulated %}<p class="price"><strong><bdi>{{ plan.price }}</bdi></strong> {% t "price.month" %}</p>{% endif %}
+      {% include "parts/plan_spec.html" %}
+    </section>
+    {% if simulated and not conflict %}
+    <form method="post" class="surface stack" data-pending>
+      {% csrf_token %}<h2>{% include "parts/icon.html" with icon="card" %} {% t "billing.card" %}</h2>
+      <div class="field"><label for="card-number">{% t "billing.card_number" %}</label><input id="card-number" value="4242 4242 4242 4242" dir="ltr" readonly></div>
+      <div class="form-grid">
+        <div class="field"><label for="expiry">{% t "billing.expiry" %}</label><input id="expiry" value="12/34" dir="ltr" readonly></div>
+        <div class="field"><label for="cvc">CVC</label><input id="cvc" value="123" dir="ltr" readonly></div>
+      </div>
+      <button class="btn" type="submit">{% t "billing.pay" %} <bdi>{{ plan.price }} MAD</bdi></button>
+    </form>
+    {% elif not simulated %}<section class="surface"><p>{% t "billing.unavailable" %}</p></section>{% endif %}
+  </div>
+</div>
+{% endblock %}

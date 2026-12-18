@@ -1,0 +1,2 @@
+{% if last.bulletin_fr %}<details {% if lang == "fr" or not last.bulletin_ar or expanded %}open{% endif %}><summary lang="fr">Français</summary><div class="bulletin-text" dir="ltr" lang="fr">{{ last.bulletin_fr|linebreaksbr }}</div></details>{% endif %}
+        {% if last.bulletin_ar %}<details {% if lang == "ar" or not last.bulletin_fr or expanded %}open{% endif %}><summary lang="ar">العربية</summary><div class="bulletin-text" dir="rtl" lang="ar">{{ last.bulletin_ar|linebreaksbr }}</div></details>{% endif %}

@@ -1,0 +1,8 @@
+{% load static ui %}
+<figure class="coast" data-coast>
+  <div class="coast-bar"><strong>{% include "parts/icon.html" with icon="satellite" %}{% t "home.coast" %}</strong><button type="button" class="btn quiet" data-labels aria-controls="coast-labels" aria-pressed="true" hidden>{% include "parts/icon.html" with icon="layers" %}{% t "home.map_labels" %}</button></div>
+  <div class="coast-image"><img src="{% static 'img/souss-massa.jpg' %}" width="1500" height="920" alt="{% t 'home.map_alt' %}" fetchpriority="high">
+    <div class="coast-labels" id="coast-labels"><span class="city" dir="auto">{% t "home.agadir" %}</span><span class="ocean" dir="auto">{% t "home.ocean" %}</span></div>
+  </div>
+  <figcaption><a href="https://www.arcgis.com/home/item.html?id=10df2279f9684e4a9f6a7f08febac2a9"><bdi>Esri World Imagery</bdi></a></figcaption>
+</figure>

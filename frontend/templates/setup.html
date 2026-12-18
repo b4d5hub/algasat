@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% load static ui %}
+{% block title %}{% t "setup.title" %} · AlgaSat{% endblock %}
+{% block content %}
+<div class="wrap workspace {% if step == 3 %}narrow{% endif %}">
+  {% include "parts/steps.html" %}
+  <header class="page-header setup-heading"><h1>{% t "setup.title" %}</h1><img src="{% static 'img/realistic/10-observation-layers.webp' %}" alt="" width="1536" height="1024" decoding="async"></header>
+  {% if step == 2 %}<div class="columns">{% include "parts/channels.html" %}{% include "parts/recipients.html" %}</div>
+  {% else %}
+  <div class="stack">
+    {% include "parts/test_alert.html" %}
+    <form class="actions" method="post">{% csrf_token %}<a class="btn quiet" href="{% url 'setup' %}?step=channels">{% t "action.back" %}</a><button class="btn" type="submit">{% t "setup.finish" %}{% include "parts/icon.html" with icon="arrow" %}</button></form>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

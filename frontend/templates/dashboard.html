@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% load static ui %}
+{% block title %}{% t "nav.dashboard" %} · AlgaSat{% endblock %}
+{% block head %}{% if items %}{% include "parts/map_head.html" %}{% endif %}{% endblock %}
+{% block content %}
+<div class="wrap workspace">
+  <header class="page-header heading-row">
+    <div><h1>{% t "nav.dashboard" %}</h1><p>{% t "dash.intro" %}</p></div>
+    {% if items and items|length < active_plan.zones %}<a class="btn" href="{% url 'zone_add' %}">{% include "parts/icon.html" with icon="plus" %}{% t "zone.add" %}</a>{% endif %}
+  </header>
+  {% if not workspace.setup_complete and items %}<p class="notice"><a href="{% url 'setup' %}?step=channels">{% t "setup.resume" %}</a></p>{% endif %}
+  {% if items %}
+    <div class="map-layout">
+      <section class="surface ledger" aria-labelledby="zones-title">
+        <header><h2 id="zones-title">{% t "dash.list" %}</h2><bdi>{{ items|length }} / {{ active_plan.zones }}</bdi></header>
+        {% include "parts/zone_list.html" %}
+        {% if items|length >= active_plan.zones %}<p class="ledger-note">{% t "dash.limit" %} <a href="{% url 'pricing' %}">{% t "nav.pricing" %}</a></p>{% endif %}
+        <a class="map-jump" href="#map-panel">{% t "dash.map_link" %} {% include "parts/icon.html" with icon="down" %}</a>
+      </section>
+      {% include "parts/map.html" %}
+    </div>
+  {% else %}
+    <section class="surface empty stack">
+      <img class="empty-art" src="{% static 'img/realistic/03-coastal-zone.webp' %}" alt="" width="1536" height="1024" decoding="async">
+      <h2>{% t "dash.empty" %}</h2><p>{% t "dash.empty_detail" %}</p>
+      <a class="btn" href="{% url 'setup' %}">{% include "parts/icon.html" with icon="plus" %}{% t "zone.add" %}</a>
+    </section>
+  {% endif %}
+</div>
+{% endblock %}
+{% block scripts %}{% if items %}{% include "parts/map_scripts.html" %}{% endif %}{% endblock %}

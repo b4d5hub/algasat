@@ -1,0 +1,23 @@
+{% load ui %}
+<section class="surface stack" id="channels">
+  <h2>{% t "setup.channels" %}</h2>
+  <form method="post" class="stack" data-pending>
+    {% csrf_token %}<input type="hidden" name="action" value="channels">
+    {% include "parts/errors.html" with form=channel_form %}
+    <fieldset><legend>{% t "alerts.choose" %}</legend>{{ channel_form.channels }}
+      {% for error in channel_form.channels.errors %}<p class="field-errors">{{ error }}</p>{% endfor %}
+    </fieldset>
+    {% include "parts/field.html" with field=channel_form.language label="alerts.language" %}
+    <button type="submit" class="btn">{% if step == 2 %}{% t "action.continue" %}{% else %}{% t "action.save" %}{% endif %}</button>
+  </form>
+  {% if 'telegram' in workspace.channels %}
+  <details class="telegram" {% if not workspace.telegram_chat_id %}open{% endif %}>
+    <summary>{% t "alerts.link" %}</summary>
+    {% if workspace.telegram_chat_id %}<p>{% t "alerts.linked" %}</p>
+    {% elif telegram_bot %}
+    <p>{% t "alerts.telegram_hint" %} <a href="https://t.me/{{ telegram_bot }}"><bdi>@{{ telegram_bot }}</bdi></a></p>
+    <div class="actions"><code dir="ltr" id="telegram-command">/start {{ workspace.telegram_code }}</code><button type="button" class="btn quiet" data-copy="telegram-command" data-copied="{% t 'action.copied' %}" hidden>{% t "action.copy" %}</button></div>
+    {% else %}<p class="hint">{% t "alerts.unavailable" %}</p>{% endif %}
+  </details>
+  {% endif %}
+</section>

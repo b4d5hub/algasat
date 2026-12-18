@@ -1,0 +1,38 @@
+{% load static ui %}
+<div class="explorer-grid" id="map-workspace">
+  <section class="live-map-panel" aria-label="{% t 'explorer.title' %}">
+    <div class="explorer-toolbar">
+      <form class="place-search" id="place-search" role="search" data-url="{% url 'place_search' %}">
+        <label class="sr-only" for="place-query">{% t 'explorer.search' %}</label>
+        <input id="place-query" type="search" placeholder="{% t 'explorer.search' %}" autocomplete="off" maxlength="180" aria-controls="place-results">
+        <button type="submit" aria-label="{% t 'explorer.find' %}">{% include 'parts/icon.html' with icon='search' %}</button>
+      </form>
+      <div class="map-tools" role="group" aria-label="{% t 'explorer.tools' %}">
+        <button type="button" data-tool="move" aria-pressed="true">{% include 'parts/icon.html' with icon='pin' %}<span>{% t 'explorer.place' %}</span></button>
+        <button type="button" data-tool="draw" aria-pressed="false"><span class="square-icon" aria-hidden="true"></span><span>{% t 'explorer.draw' %}</span></button>
+        <button type="button" data-tool="clear">{% include 'parts/icon.html' with icon='close' %}<span>{% t 'explorer.clear' %}</span></button>
+        <button type="button" data-tool="fullscreen" aria-label="{% t 'explorer.fullscreen' %}" title="{% t 'explorer.fullscreen' %}"><span aria-hidden="true">⛶</span></button>
+      </div>
+    </div>
+    <div id="place-results" class="place-results" aria-live="polite" hidden></div>
+    <div class="live-map-canvas">
+      <div class="zone-map" id="live-map" aria-label="{% t 'explorer.title' %}"></div>
+      <div class="map-layer-switch" role="group" aria-label="{% t 'explorer.layers' %}"><button type="button" data-layer="satellite" aria-pressed="true">{% t 'explorer.satellite' %}</button><button type="button" data-layer="street" aria-pressed="false">{% t 'explorer.street' %}</button></div>
+      <div class="map-zoom"><button type="button" data-map="in" aria-label="{% t 'map.zoom_in' %}">+</button><button type="button" data-map="out" aria-label="{% t 'map.zoom_out' %}">−</button><button type="button" data-map="fit" aria-label="{% t 'map.fit' %}">{% include 'parts/icon.html' with icon='locate' %}</button></div>
+      <div class="map-feedback" id="map-feedback" role="status">{% t 'explorer.loading' %}</div>
+      <div class="map-selection-badge"><span class="selection-dot"></span><span id="map-selection-label">{% t 'explorer.selected' %}</span><strong id="map-area">100 km²</strong></div>
+    </div>
+    <p class="map-caption">{% t 'explorer.help' %}</p>
+  </section>
+  <aside class="zone-preview" aria-label="{% t 'explorer.title' %}">
+    <header><p class="eyebrow">{% t 'explorer.step' %}</p><h3>{% t 'explorer.title' %}</h3><p>{% t 'explorer.description' %}</p></header>
+    <div class="selection-tabs" role="tablist" aria-label="{% t 'explorer.method' %}"><button type="button" role="tab" id="tab-map" aria-selected="true" aria-controls="panel-map">{% t 'explorer.on_map' %}</button><button type="button" role="tab" id="tab-gps" aria-selected="false" aria-controls="panel-gps" tabindex="-1">{% t 'explorer.gps' %}</button></div>
+    <div id="panel-map" role="tabpanel" aria-labelledby="tab-map"><p class="selection-instruction">{% t 'explorer.instructions' %}</p><div class="coordinate-readout"><span>{% t 'explorer.center' %}</span><bdi id="coordinate-readout">30.40000, −9.65000</bdi></div></div>
+    <div id="panel-gps" role="tabpanel" aria-labelledby="tab-gps" hidden><div class="form-grid"><div class="field"><label for="id_latitude">{% t 'zone.latitude' %}</label><input id="id_latitude" type="number" min="-84" max="84" step="any" value="30.4" dir="ltr"></div><div class="field"><label for="id_longitude">{% t 'zone.longitude' %}</label><input id="id_longitude" type="number" min="-180" max="180" step="any" value="-9.65" dir="ltr"></div></div></div>
+    <div class="zone-size-control"><div class="size-label"><label for="id_size">{% t 'zone.size' %}</label><output id="box-size" for="id_size" dir="ltr">10 × 10 km</output></div><div class="size-presets" role="group" aria-label="{% t 'zone.size' %}"><button type="button" data-size="8" aria-pressed="false">8 km</button><button type="button" data-size="10" aria-pressed="true">10 km</button><button type="button" data-size="15" aria-pressed="false">15 km</button></div><input id="id_size" type="range" min="8" max="15" step="0.5" value="10"><div class="range-labels"><span>8 km</span><span>15 km</span></div></div>
+    <div class="selected-area"><div><span>{% t 'saas.area' %}</span><strong id="selected-area" dir="ltr">100 km²</strong></div><span class="selection-state" id="selection-state">{% t 'explorer.selected' %}</span></div>
+    <p id="preview-error" class="field-errors" role="alert" hidden></p>
+    <div class="selection-footer"><a class="btn lime" id="prepare-zone" href="{% url 'contact' %}" data-url="{% url 'contact' %}">{% t 'explorer.continue' %}{% include 'parts/icon.html' with icon='arrow' %}</a><a class="sample-link" href="#sample-bulletin">{% t 'saas.show_bulletin' %}</a><p>{% t 'explorer.no_payment' %}</p></div>
+  </aside>
+</div>
+{{ map_data|json_script:'map-data' }}

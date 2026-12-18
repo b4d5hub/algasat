@@ -1,0 +1,12 @@
+{% load ui %}
+<dl class="plan-spec">
+  <div><dt>{% t "price.zones" %}</dt><dd><bdi>{{ plan.zones }}</bdi></dd></div>
+  <div><dt>{% t "price.size" %}</dt><dd><bdi>{{ plan.maximum }} × {{ plan.maximum }} km</bdi></dd></div>
+  <div><dt>{% t "price.channels" %}</dt><dd>{% if plan.key == "essentiel" %}{% t "price.single" %}{% else %}{% t "price.both" %}{% endif %}</dd></div>
+  <div><dt>{% t "price.recipients" %}</dt><dd><bdi>{{ plan.recipients }}</bdi></dd></div>
+</dl>
+<ul class="plan-includes">
+  <li>{% include "parts/icon.html" with icon="check" %}{% t "price.bulletin" %}</li>
+  {% if plan.history %}<li>{% include "parts/icon.html" with icon="check" %}{% t "price.history" %}</li>{% endif %}
+  {% if plan.export %}<li>{% include "parts/icon.html" with icon="check" %}{% t "price.export" %}</li>{% endif %}
+</ul>

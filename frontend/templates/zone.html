@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% load static ui %}
+{% block title %}{{ zone.name }} · AlgaSat{% endblock %}
+{% block content %}
+<div class="wrap workspace">
+  <header class="page-header heading-row">
+    <div><a class="back" href="{% url 'dashboard' %}">{% include "parts/icon.html" with icon="back" %}{% t "nav.dashboard" %}</a><h1 dir="auto">{{ zone.name }}</h1></div>
+    <div class="actions">
+      <a class="btn quiet" href="{% url 'zone_edit' zone.pk %}">{% include "parts/icon.html" with icon="edit" %}{% t "zone.edit" %}</a>
+      {% if active_plan.export and has_series %}<a class="btn quiet" href="{% url 'export' zone.pk %}">{% include "parts/icon.html" with icon="download" %}{% t "zone.download" %}</a>{% endif %}
+    </div>
+  </header>
+  <section class="surface stack reading">
+    <div class="reading-status status-{{ status }}">
+      {% include "parts/status.html" %}
+      <p>{% with key="advice."|add:status %}{% t key %}{% endwith %}</p>
+    </div>
+    <dl class="readings">
+      <div><dt>{% t "zone.date" %}</dt><dd>{{ last.date|date:"j F Y"|default:"—" }}{% if age == 0 %}<small>{% t "zone.today" %}</small>{% elif age is not None %}<small>{% t "zone.age" days=age %}</small>{% endif %}</dd></div>
+      <div><dt>{% t "zone.quality" %}</dt><dd><bdi>{{ last.quality|percent }}</bdi></dd></div>
+      <div><dt>{% t "zone.chlorophyll" %}</dt><dd>{% if ratio is not None %}<bdi>{{ ratio|decimal }}×</bdi><small>{% t "zone.normal" %}</small>{% else %}—{% endif %}</dd></div>
+    </dl>
+    {% if status == "nodata" and last %}<p class="last-status">{% t "zone.last_status" %} {% include "parts/status.html" with status=last.status %}</p>{% endif %}
+    <p class="hint">{% t "zone.data_note" %}</p>
+  </section>
+  <div class="{% if active_plan.history %}columns{% endif %} detail-boards">
+    <section class="surface stack" id="bulletin">
+      <h2>{% t "zone.bulletin" %}</h2>
+      {% if bulletin_language %}
+          {% include "parts/bulletin_body.html" with lang=bulletin_language %}
+      {% else %}<img class="bulletin-art" src="{% static 'img/realistic/07-plankton-microscopy.webp' %}" alt="" width="1536" height="1024" loading="lazy" decoding="async"><p class="hint">{% t "zone.bulletin_empty" %}</p>{% endif %}
+    </section>
+    {% if active_plan.history %}
+    <section class="surface stack">
+      <h2>{% t "zone.history" %}</h2>
+      {% if has_series %}
+        <div class="chart-box" data-series="{% url 'series' zone.pk %}" data-curve="{% t 'home.chart_curve' %}" data-band="{% t 'home.chart_band' %}">
+          <div class="chart-skeleton" hidden aria-hidden="true"></div>
+          <canvas aria-label="{% t 'zone.history' %}" role="img" hidden></canvas>
+          <p class="chart-empty hint" hidden>{% t "zone.history_empty" %}</p>
+          <div class="chart-error stack" hidden><p>{% t "error.500" %}</p><button type="button" class="btn quiet">{% t "action.retry" %}</button></div>
+          <noscript><p>{% t "zone.history_empty" %}</p></noscript>
+        </div>
+      {% else %}<img class="bulletin-art" src="{% static 'img/realistic/08-coastal-change.webp' %}" alt="" width="1536" height="1024" loading="lazy" decoding="async"><p class="hint">{% t "zone.history_empty" %}</p>{% endif %}
+    </section>
+    {% endif %}
+  </div>
+  <details class="danger"><summary>{% t "zone.delete" %}</summary>
+    <form method="post" action="{% url 'zone_delete' zone.pk %}" class="stack">{% csrf_token %}<p>{% t "zone.delete_detail" %}</p><button type="submit" class="btn destructive">{% t "zone.delete" %}</button></form>
+  </details>
+</div>
+{% endblock %}
+{% block scripts %}{% if has_series %}<script defer src="{% static 'vendor/chart.js' %}"></script><script defer src="{% static 'js/chart.js' %}"></script>{% endif %}{% endblock %}

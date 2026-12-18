@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block title %}{% t "billing.receipt" %} · AlgaSat{% endblock %}
+{% block content %}
+<div class="wrap workspace narrow">
+  <section class="surface confirmation stack">
+    <span class="confirmation-icon">{% include "parts/icon.html" with icon="normal" %}</span>
+    <h1>{% t "billing.receipt" %}</h1>
+    <dl class="receipt-summary">
+      <div><dt>{% t "billing.plan" %}</dt><dd><bdi>{{ plan.name }} · {{ payment.amount }} MAD</bdi></dd></div>
+      <div><dt>{% t "billing.invoice" %}</dt><dd><bdi id="invoice">{{ payment.invoice }}</bdi></dd></div>
+      <div><dt>{% t "billing.renews" %}</dt><dd>{{ workspace.expires_on|date:"j F Y" }}</dd></div>
+    </dl>
+    <div class="actions"><a class="btn" href="{% if workspace.setup_complete %}{% url 'dashboard' %}{% else %}{% url 'setup' %}{% endif %}">{% t "action.continue" %}{% include "parts/icon.html" with icon="arrow" %}</a><button type="button" class="btn quiet" data-copy="invoice" data-copied="{% t 'action.copied' %}" hidden>{% t "action.copy" %}</button></div>
+  </section>
+</div>
+{% endblock %}

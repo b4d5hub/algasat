@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% load static ui %}
+{% block title %}{% t "nav.pricing" %} · AlgaSat{% endblock %}
+{% block content %}
+<div class="wrap workspace">
+  <header class="page-header pricing-heading"><div><h1>{% t "price.title" %}</h1><p>{% t "price.intro" %}</p></div><img src="{% static 'img/realistic/12-earth-atlantic.webp' %}" alt="" width="1536" height="1024" decoding="async"></header>
+  {% if simulated %}<p class="price-note">{% t "price.indicative" %}</p>{% endif %}
+  <div class="plans">
+    {% for plan in plans %}
+    <article id="{{ plan.key }}" class="surface plan {% if plan.key == 'pro' %}featured{% endif %}">
+      <h2><bdi>{{ plan.name }}</bdi></h2>
+      {% if simulated %}<p class="price"><strong><bdi>{{ plan.price|money }}</bdi></strong> <span>{% t "price.month" %}</span></p>{% else %}<p class="hint">{% t "price.unset" %}</p>{% endif %}
+      {% include "parts/plan_spec.html" %}
+      {% url 'checkout' plan.key as checkout_path %}
+      {% if plan.key == 'institution' %}<a class="btn quiet" href="{% url 'contact' %}?offer=institution">{% t "saas.institution" %}</a>
+      {% elif active_plan.key == plan.key %}<a class="btn quiet" href="{% url 'account' %}">{% t "price.current" %}</a>
+      {% else %}<a class="btn {% if plan.key != 'pro' %}quiet{% endif %}" href="{% if user.is_authenticated %}{{ checkout_path }}{% else %}{% url 'signup' %}?next={{ checkout_path|urlencode }}{% endif %}">{% t "price.pick" plan=plan.name %}{% include "parts/icon.html" with icon="arrow" %}</a>{% endif %}
+    </article>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

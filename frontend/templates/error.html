@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block title %}{% t error %} · AlgaSat{% endblock %}
+{% block content %}
+<div class="wrap workspace narrow">
+  <section class="surface stack"><h1>{% t error %}</h1><a href="{% url 'home' %}" class="btn">{% t "action.back" %}</a></section>
+</div>
+{% endblock %}

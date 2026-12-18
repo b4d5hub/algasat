@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% load static ui %}
+{% block title %}{% if creating %}{% t "nav.signup" %}{% else %}{% t "nav.login" %}{% endif %} · AlgaSat{% endblock %}
+{% block content %}
+<div class="wrap workspace auth-layout">
+  <div class="auth-art" aria-hidden="true"><img src="{% if creating %}{% static 'img/realistic/11-satellite.webp' %}{% else %}{% static 'img/realistic/02-monitoring-desk.webp' %}{% endif %}" alt="" width="1536" height="1024" decoding="async"></div>
+  <div class="auth-content">
+  <header class="page-header">
+    <h1>{% if creating %}{% t "nav.signup" %}{% else %}{% t "nav.login" %}{% endif %}</h1>
+    <p>{% if creating %}{% t "auth.signup_intro" %}{% else %}{% t "auth.login_intro" %}{% endif %}</p>
+  </header>
+  <form class="surface stack" method="post" data-pending>
+    {% csrf_token %}{% include "parts/errors.html" %}
+    {% if creating %}
+      {% include "parts/field.html" with field=form.name label="auth.name" %}
+      {% include "parts/field.html" with field=form.organisation label="auth.organisation" %}
+    {% endif %}
+    {% include "parts/field.html" with field=form.email label="auth.email" %}
+    {% include "parts/field.html" with field=form.password label="auth.password" password=True %}
+    <button class="btn" type="submit">{% if creating %}{% t "nav.signup" %}{% else %}{% t "nav.login" %}{% endif %}</button>
+  </form>
+  <p class="auth-switch">
+    {% if creating %}{% t "auth.existing" %} <a href="{% url 'login' %}{% if destination %}?next={{ destination|urlencode }}{% endif %}">{% t "nav.login" %}</a>
+    {% else %}{% t "auth.new" %} <a href="{% url 'signup' %}{% if destination %}?next={{ destination|urlencode }}{% endif %}">{% t "nav.signup" %}</a>{% endif %}
+  </p>
+</div>
+  </div>
+{% endblock %}

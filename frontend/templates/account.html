@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block title %}{% t "nav.account" %} · AlgaSat{% endblock %}
+{% block content %}
+<div class="wrap workspace">
+  <header class="page-header"><h1>{% t "nav.account" %}</h1><p dir="auto">{% if workspace %}{{ workspace.organisation }} · {% endif %}<bdi>{{ user.email }}</bdi></p></header>
+  {% if active_plan %}
+  <nav class="section-nav" aria-label="{% t 'nav.account' %}"><a href="#subscription">{% t "billing.plan" %}</a><a href="#channels">{% t "account.preferences" %}</a><a href="#account-zones">{% t "nav.dashboard" %}</a></nav>
+  <div class="columns account-grid">
+    <section class="surface stack" id="subscription">
+      <h2>{% t "billing.plan" %}</h2>
+      <dl class="receipt-summary"><div><dt>{% t "price.current" %}</dt><dd><bdi>{{ active_plan.name }}</bdi></dd></div><div><dt>{% t "billing.renews" %}</dt><dd>{{ workspace.expires_on|date:"j F Y" }}</dd></div></dl>
+      <a class="btn quiet" href="{% url 'pricing' %}">{% t "account.change" %}</a>
+    </section>
+    <section class="surface ledger" id="account-zones">
+      <header><h2>{% t "nav.dashboard" %}</h2><bdi>{{ items|length }} / {{ active_plan.zones }}</bdi></header>
+      {% include "parts/zone_list.html" %}
+      {% if items|length < active_plan.zones %}<div class="ledger-note"><a class="btn quiet" href="{% url 'zone_add' %}">{% include "parts/icon.html" with icon="plus" %}{% t "zone.add" %}</a></div>{% endif %}
+    </section>
+    {% include "parts/channels.html" %}
+    {% include "parts/recipients.html" %}
+    {% include "parts/test_alert.html" %}
+  </div>
+  <details class="danger"><summary>{% t "billing.cancel" %}</summary>
+    <form method="post" action="{% url 'cancel' %}" class="stack">{% csrf_token %}<p>{% t "billing.cancel_detail" %}</p><button type="submit" class="btn destructive">{% t "billing.cancel" %}</button></form>
+  </details>
+  {% else %}
+  <section class="surface stack"><h2>{% t "billing.plan" %}</h2><p>{% t "account.inactive" %}</p><a class="btn" href="{% url 'pricing' %}">{% t "home.plan_cta" %}</a></section>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,8 @@
+{% load ui %}
+<div class="field">
+  <label for="{{ field.id_for_label }}">{% t label %}</label>
+  {% if password %}
+  <div class="password-field">{{ field }}<button class="btn quiet" type="button" data-password aria-controls="{{ field.id_for_label }}" data-show="{% t 'action.show' %}" data-hide="{% t 'action.hide' %}" hidden>{% t "action.show" %}</button></div>
+  {% else %}{{ field }}{% endif %}
+  {% if field.errors %}<ul id="{{ field.auto_id }}_error" class="field-errors">{% for error in field.errors %}<li>{{ error }}</li>{% endfor %}</ul>{% endif %}
+</div>

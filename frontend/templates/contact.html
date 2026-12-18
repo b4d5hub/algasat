@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block title %}{% t 'saas.contact' %} · AlgaSat{% endblock %}
+{% block content %}<div class="wrap workspace narrow">
+<header class="page-header"><p class="hint">{% t 'saas.pilot' %}</p><h1>{% t 'saas.contact' %}</h1><p>{% t 'saas.contact_intro' %}</p></header>
+{% if sent %}<p class="notice success" role="status">{% t 'saas.sent' %}</p>{% endif %}
+{% if contact %}<p class="price-note"><a href="mailto:{{ contact }}">{{ contact }}</a></p>{% endif %}
+<form class="surface stack" method="post">{% csrf_token %}
+{% include 'parts/errors.html' with form=form %}
+{% include 'parts/field.html' with field=form.name label='saas.name' %}
+{% include 'parts/field.html' with field=form.email label='saas.email' %}
+{% include 'parts/field.html' with field=form.organisation label='saas.org' %}
+{% include 'parts/field.html' with field=form.message label='saas.message' %}
+<p class="hint">{% t 'saas.request_note' %} <a href="{% url 'privacy' %}">{% t 'saas.privacy' %}</a></p>
+<button class="btn" type="submit">{% t 'saas.submit' %}</button>
+</form></div>{% endblock %}

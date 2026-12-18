@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block title %}{% if info_page == 'terms' %}{% t 'saas.terms' %}{% else %}{% t 'saas.privacy' %}{% endif %} · AlgaSat{% endblock %}
+{% block content %}<div class="wrap workspace narrow">
+<header class="page-header"><p class="hint">{% t 'saas.pilot' %}</p><h1>{% if info_page == 'terms' %}{% t 'saas.terms' %}{% else %}{% t 'saas.privacy' %}{% endif %}</h1></header>
+<article class="surface stack">
+{% if operator %}<p>{{ operator }}</p>{% else %}<p class="notice">{% t 'saas.operator_pending' %}</p>{% endif %}
+{% if info_page == 'terms' %}<p>{% t 'saas.terms_intro' %}</p><p>{% t 'saas.terms_access' %}</p><p>{% t 'saas.lab' %}</p><p>{% t 'saas.frequency_text' %}</p>
+{% else %}<p>{% t 'saas.privacy_data' %}</p><p>{% t 'saas.privacy_use' %}</p><p>{% t 'saas.privacy_cookies' %}</p><p>{% t 'saas.privacy_requests' %}</p>{% endif %}
+<a href="{% url 'contact' %}">{% t 'saas.contact' %}</a>{% if contact %}<a href="mailto:{{ contact }}">{{ contact }}</a>{% endif %}
+</article></div>{% endblock %}

@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block title %}{% t "alerts.optout" %} · AlgaSat{% endblock %}
+{% block content %}
+<div class="wrap workspace narrow">
+  <section class="surface stack">
+    <h1>{% t "alerts.optout" %}</h1>
+    {% if done %}<p class="notice success">{% t "alerts.optout_done" %}</p>{% else %}
+      <p>{% t "alerts.optout_detail" %}</p>
+      <form method="post">{% csrf_token %}<button type="submit" class="btn">{% t "alerts.optout" %}</button></form>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

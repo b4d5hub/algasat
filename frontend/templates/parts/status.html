@@ -1,0 +1,2 @@
+{% load ui %}
+<span class="status status-{{ status }}">{% include "parts/icon.html" with icon=status %}{% with key="status."|add:status %}{% t key %}{% endwith %}</span>

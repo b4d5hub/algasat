@@ -1,0 +1,15 @@
+.venv/
+.design-check/
+.claude/
+.env
+.env.*
+!.env.example
+__pycache__/
+*.py[cod]
+*.sqlite3*
+collected-static/
+data/cache/
+*.nc
+*.log
+/images/
+/*.pdf

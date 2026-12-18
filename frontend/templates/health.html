@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block title %}{% t "health.title" %} · AlgaSat{% endblock %}
+{% block content %}
+<div class="wrap workspace narrow">
+  <header class="page-header"><h1>{% t "health.title" %}</h1></header>
+  <section class="surface stack"><h2>{% t "health.last" %}</h2>
+    {% if last %}<time datetime="{{ last.completed_at|date:'c' }}">{{ last.completed_at|date:"j F Y · H:i" }}</time>
+    {% else %}<p class="hint">{% t "health.empty" %}</p>{% endif %}
+  </section>
+</div>
+{% endblock %}

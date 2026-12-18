@@ -1,0 +1,20 @@
+{% load ui %}
+{% if active_plan.recipients %}
+<section class="surface stack" id="recipients">
+  <header class="heading-row"><h2>{% t "alerts.recipients" %}</h2><bdi>{{ recipients|length }} / {{ active_plan.recipients }}</bdi></header>
+  {% if recipients %}
+  <ul class="recipients">
+    {% for person in recipients %}
+    <li><bdi>{{ person.email }}</bdi><form method="post">{% csrf_token %}<input type="hidden" name="action" value="remove"><button type="submit" class="btn quiet" name="recipient" value="{{ person.pk }}" aria-label="{% t 'action.remove' %} {{ person.email }}">{% t "action.remove" %}</button></form></li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+  {% if recipients|length < active_plan.recipients or recipient_form.errors %}
+  <form method="post" class="stack" data-pending>
+    {% csrf_token %}<input type="hidden" name="action" value="recipient">
+    {% include "parts/field.html" with field=recipient_form.email label="auth.email" %}
+    <button type="submit" class="btn quiet">{% include "parts/icon.html" with icon="plus" %}{% t "alerts.add" %}</button>
+  </form>
+  {% else %}<p class="hint">{% t "alerts.cap" %}</p>{% endif %}
+</section>
+{% endif %}
