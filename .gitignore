@@ -16,4 +16,6 @@ data/private/
 /*.pdf
 
 backend/object-store/
+backend/vercel_bundle/
+backend/staticfiles/
 .env

@@ -34,7 +34,13 @@ docker compose run --rm web python manage.py createsuperuser             # Djang
 docker compose run --rm web python manage.py seed_demo --password <pw>  # optional SYNTHETIC demo data
 ```
 
-Without Docker: `cd backend && pip install -r requirements.txt && python manage.py migrate && python manage.py seed_regions && python manage.py runserver` (SQLite + local folder `backend/object-store/`).
+Without Docker: `cd backend && pip install -r requirements-worker.txt && python manage.py migrate && python manage.py seed_regions && python manage.py runserver` (SQLite + local folder `backend/object-store/`).
+
+### Vercel web deployment
+
+Use the Django preset with `backend` as the project root and enable access to files outside the root directory. Leave the install and build overrides unset. The web function uses `requirements.txt`. The build stages templates, JSON and PDF fonts before Vercel collects static files. Run the workers and the full test suite with `requirements-worker.txt`.
+
+Set a stable `DJANGO_SECRET_KEY`, the `POSTGRES_*` connection variables and any custom domains in `DJANGO_ALLOWED_HOSTS`. Run migrations once from a trusted release environment against the same PostgreSQL database. Connect the web app and worker to the same object store. Without PostgreSQL the temporary SQLite preview loses writes on cold starts.
 
 ## Real data: first run
 

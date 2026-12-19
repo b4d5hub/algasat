@@ -22,7 +22,7 @@ docker compose run --rm web python manage.py seed_demo --password demo-pass-2026
 
 ```sh
 cd backend
-python -m pip install -r requirements.txt
+python -m pip install -r requirements-worker.txt
 python manage.py migrate
 python manage.py seed_demo --password demo-pass-2026
 python manage.py runserver
