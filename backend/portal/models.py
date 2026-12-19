@@ -21,6 +21,7 @@ class Workspace(models.Model):
     channels = models.JSONField(default=list)
     telegram_code = models.CharField(max_length=32, default=link_code, unique=True)
     telegram_chat_id = models.CharField(max_length=32, blank=True)
+    whatsapp_number = models.CharField(max_length=20, blank=True, help_text="E.164, e.g. +212600000000")
     setup_complete = models.BooleanField(default=False)
     last_test = models.DateTimeField(null=True, blank=True)
 
@@ -35,6 +36,12 @@ class Zone(models.Model):
     latitude = models.FloatField()
     longitude = models.FloatField()
     size = models.PositiveSmallIntegerField()
+    KINDS = [("farm", "Farm"), ("desalination_intake", "Desalination intake"),
+             ("coastal_site", "Coastal site"), ("project_site", "Project site")]
+    kind = models.CharField(max_length=24, choices=KINDS, default="farm")
+    geometry = models.JSONField(null=True, blank=True,
+                                help_text="User-drawn GeoJSON Polygon (EPSG:4326). Empty = square from latitude, longitude, size")
+    buffer_m = models.PositiveIntegerField(null=True, blank=True, help_text="Empty = default proximity buffer")
     baseline = models.CharField(max_length=16, default="pending", choices=[
         ("pending", "En préparation"), ("ready", "Prête"), ("insufficient", "Historique insuffisant"),
     ])

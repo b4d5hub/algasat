@@ -378,6 +378,7 @@ def zone_form(request, item=None, onboarding=False):
                     for key, value in values.items():
                         setattr(item, key, value)
                     if changed:
+                        item.geometry = None  # back to the square drawn by this form
                         item.baseline = "pending"
                         item.revision += 1
                         item.geometry_changed, item.geometry_edits = today, used + 1
