@@ -1,4 +1,5 @@
 from django.test import TestCase, override_settings
+from django.contrib.auth import get_user_model
 
 from billing.services import PLANS
 
@@ -35,6 +36,15 @@ class PricingTests(TestCase):
     def test_report_quote(self):
         page = self.client.get("/contact/", {"service": "report"})
         self.assertIn("Rapport de site", page.context["form"].initial["message"])
+
+    def test_signed_in_pricing_uses_dashboard_shell(self):
+        user = get_user_model().objects.create_user(username="client@example.com", email="client@example.com")
+        self.client.force_login(user)
+        page = self.client.get("/pricing/")
+        self.assertContains(page, '<aside class="rail"')
+        self.assertContains(page, '<header class="dash-bar">')
+        self.assertContains(page, "Abonnements de surveillance")
+        self.assertContains(page, 'href="/checkout/pro/"')
 
     def test_report_order_requires_login_and_keeps_destination(self):
         response = self.client.get("/reports/new/")

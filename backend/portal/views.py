@@ -70,6 +70,11 @@ def home(request):
 
 @never_cache
 def pricing(request):
+    if request.user.is_authenticated:
+        workspace = request.workspace
+        items = score.summaries(workspace) if request.plan and workspace else []
+        return render_dashboard(request, items, request.user.get_full_name() or request.user.get_username(),
+                                getattr(workspace, "organisation", ""), pricing=True)
     return render(request, "pricing.html", {"plans": PLANS.values()})
 
 
@@ -322,10 +327,10 @@ def order_page(request, items, demo):
 
 def render_dashboard(request, items, name, organisation, demo=False, library=False, manage=False,
                      timeline=False, archive=False, alerts=False, prefs=None, order=None, editor=None, detail=None,
-                     checkout=None, conflict=False):
+                     checkout=None, conflict=False, pricing=False):
     from .demo import DEMO_REPORTS
     reports = []
-    if not any((manage, timeline, archive, alerts, prefs, order, checkout)):
+    if not any((manage, timeline, archive, alerts, prefs, order, checkout, pricing)):
         reports = DEMO_REPORTS if demo else customer_reports(request.workspace, None if library else 3)
     extra = {}
     if library and not order:
@@ -361,6 +366,9 @@ def render_dashboard(request, items, name, organisation, demo=False, library=Fal
     if checkout:
         template = "checkout.html"
         extra = {"plan": checkout, "conflict": conflict}
+    if pricing:
+        template = "pricing.html"
+        extra = {"plans": PLANS.values(), "layout": "dashboard.html"}
     if alerts:
         from .alert_feed import alert_context
         template = "alerts.html"
