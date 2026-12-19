@@ -44,7 +44,7 @@ DATABASES = {"default": {
     "OPTIONS": {"transaction_mode": "IMMEDIATE"},
 }}
 if os.getenv("POSTGRES_HOST"):
-    # PostgreSQL + PostGIS (Docker / production). Requires psycopg (requirements-processing.txt).
+    # PostgreSQL + PostGIS (Docker / production).
     DATABASES = {"default": {
         "ENGINE": "django.db.backends.postgresql", "HOST": os.environ["POSTGRES_HOST"],
         "PORT": os.getenv("POSTGRES_PORT", "5432"), "NAME": os.getenv("POSTGRES_DB", "algasat"),
@@ -71,6 +71,7 @@ MEDIA_ROOT = ROOT / "data" / "private"
 STATIC_ROOT = ROOT / "collected-static"
 STATICFILES_DIRS = [FRONTEND / "assets"]
 
+VERCEL_TEMP_DB = VERCEL and DATABASES["default"]["ENGINE"] == "django.db.backends.sqlite3" and not os.getenv("ALGASAT_DB")
 if VERCEL:
     from tempfile import mkdtemp
 
@@ -81,10 +82,14 @@ if VERCEL:
     SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
     STATIC_ROOT = backend / "staticfiles"
     # Vercel bundles the backend directory as the function root.
-    if (backend / "data").is_dir():
-        ROOT = backend
-        TEMPLATES[0]["DIRS"] = [backend / "templates"]
-    if not os.getenv("ALGASAT_DB"):
+    bundle = backend / "vercel_bundle"
+    if bundle.is_dir():
+        ROOT = bundle
+        TEMPLATES[0]["DIRS"] = [bundle / "templates"]
+        if not (FRONTEND / "assets").is_dir():
+            FRONTEND = bundle
+            STATICFILES_DIRS = []
+    if VERCEL_TEMP_DB:
         DATABASES["default"]["NAME"] = Path(mkdtemp(prefix="algasat-")) / "db.sqlite3"
 
 PAYMENT_MODE = os.getenv("PAYMENT_MODE", "simulated")

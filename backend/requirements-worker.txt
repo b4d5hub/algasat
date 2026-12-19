@@ -1,0 +1,11 @@
+-r requirements.txt
+# Full Docker image, satellite processing and integration tests
+gunicorn>=23,<24
+numpy>=2.1,<3
+scipy>=1.14,<2
+xarray>=2025.1
+netCDF4>=1.7,<2
+rasterio>=1.4,<2
+matplotlib>=3.9,<4
+reportlab>=4.2,<6
+copernicusmarine>=2.0,<3
