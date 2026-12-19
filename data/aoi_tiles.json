@@ -1,0 +1,7 @@
+{
+  "_note": "Regional tiles (AOIs) downloaded by ingestion. Bounds are working choices for the prototype, to be confirmed by the team.",
+  "tiles": [
+    {"slug": "souss-massa", "name": "Souss-Massa", "bbox": [-10.6, 29.2, -9.2, 31.3], "active": true},
+    {"slug": "dakhla", "name": "Dakhla", "bbox": [-16.4, 23.3, -15.4, 24.2], "active": false}
+  ]
+}
