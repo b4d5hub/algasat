@@ -5,12 +5,18 @@ from django.core.exceptions import ImproperlyConfigured
 
 ROOT = Path(__file__).resolve().parents[2]
 FRONTEND = ROOT / "frontend"
-DEBUG = os.getenv("DJANGO_DEBUG", "1") == "1"
+VERCEL = os.getenv("VERCEL") == "1"
+DEBUG = not VERCEL and os.getenv("DJANGO_DEBUG", "1") == "1"
 SECRET_KEY = os.getenv("DJANGO_SECRET_KEY", "local-preview-key" if DEBUG else "")
+if VERCEL and not SECRET_KEY:
+    from django.core.management.utils import get_random_secret_key
+
+    SECRET_KEY = get_random_secret_key()
 if not SECRET_KEY:
     raise ImproperlyConfigured("DJANGO_SECRET_KEY is required.")
 
 ALLOWED_HOSTS = os.getenv("DJANGO_ALLOWED_HOSTS", "127.0.0.1,localhost").split(",")
+WSGI_APPLICATION = "config.wsgi.application"
 ROOT_URLCONF = "config.urls"
 INSTALLED_APPS = [
     "django.contrib.admin", "django.contrib.auth", "django.contrib.contenttypes",
@@ -53,6 +59,22 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 STATIC_URL = "/static/"
 STATIC_ROOT = ROOT / "collected-static"
 STATICFILES_DIRS = [FRONTEND / "assets"]
+
+if VERCEL:
+    from tempfile import mkdtemp
+
+    backend = Path(__file__).resolve().parent.parent
+    ALLOWED_HOSTS.extend(os.environ[name] for name in (
+        "VERCEL_URL", "VERCEL_BRANCH_URL", "VERCEL_PROJECT_PRODUCTION_URL",
+    ) if os.getenv(name))
+    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+    STATIC_ROOT = backend / "staticfiles"
+    # Vercel bundles the backend directory as the function root.
+    if (backend / "data").is_dir():
+        ROOT = backend
+        TEMPLATES[0]["DIRS"] = [backend / "templates"]
+    if not os.getenv("ALGASAT_DB"):
+        DATABASES["default"]["NAME"] = Path(mkdtemp(prefix="algasat-")) / "db.sqlite3"
 
 PAYMENT_MODE = os.getenv("PAYMENT_MODE", "simulated")
 CONTACT_EMAIL = os.getenv("CONTACT_EMAIL", "")
