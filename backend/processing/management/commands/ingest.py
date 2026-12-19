@@ -5,7 +5,7 @@ from django.conf import settings
 from django.core.management.base import BaseCommand, CommandError
 
 from processing import layers as L
-from processing.ingestion import CopernicusFetcher, backfill, daily
+from processing.ingestion import CopernicusFetcher, MissingCredentials, backfill, daily
 from processing.services import get_aoi
 
 
@@ -23,7 +23,10 @@ class Command(BaseCommand):
         parser.add_argument("--at", default="06:30", help="HH:MM UTC for --loop")
 
     def handle(self, *args, dataset=None, aoi=None, start=None, end=None, lookback=None, loop=False, at="06:30", **o):
-        fetcher = CopernicusFetcher()
+        try:
+            fetcher = CopernicusFetcher()
+        except MissingCredentials as exc:
+            raise CommandError(str(exc)) from exc
         if dataset:
             if not (aoi and start and end):
                 raise CommandError("backfill needs --dataset, --aoi, --start and --end")

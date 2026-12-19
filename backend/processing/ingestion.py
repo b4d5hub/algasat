@@ -39,12 +39,35 @@ class InvalidFile(Exception):
     """Downloaded file failed structural validation."""
 
 
+class MissingCredentials(RuntimeError):
+    pass
+
+
+def copernicus_credentials():
+    """(username, password) from the environment, or (None, None) when a saved login file exists.
+
+    Raises MissingCredentials otherwise, so a worker never waits for typed credentials.
+    """
+    import os
+    user, password = os.getenv("COPERNICUSMARINE_SERVICE_USERNAME"), os.getenv("COPERNICUSMARINE_SERVICE_PASSWORD")
+    if user and password:
+        return user, password
+    from copernicusmarine.core_functions import credentials_utils as cu
+    folder = Path(os.getenv("COPERNICUSMARINE_CREDENTIALS_DIRECTORY") or cu.DEFAULT_CLIENT_BASE_DIRECTORY)
+    if (folder / cu.DEFAULT_CLIENT_CREDENTIALS_FILENAME).exists():
+        return None, None
+    raise MissingCredentials(
+        "No Copernicus Marine credentials. Run `copernicusmarine login` once on this machine, or set "
+        "COPERNICUSMARINE_SERVICE_USERNAME and COPERNICUSMARINE_SERVICE_PASSWORD (Docker: in .env).")
+
+
 class CopernicusFetcher:
     """Thin wrapper around the Copernicus Marine Toolbox Python API."""
 
     def __init__(self):
         import copernicusmarine
         self.cm = copernicusmarine
+        self.username, self.password = copernicus_credentials()
         self._versions = {}
 
     def version(self, dataset_id):
@@ -64,7 +87,7 @@ class CopernicusFetcher:
         cm = self.cm
         try:
             response = cm.subset(
-                dataset_id=dataset_id, dataset_version=version, variables=list(variables),
+                username=self.username, password=self.password, dataset_id=dataset_id, dataset_version=version, variables=list(variables),
                 minimum_longitude=bbox[0], minimum_latitude=bbox[1], maximum_longitude=bbox[2], maximum_latitude=bbox[3],
                 start_datetime=f"{day:%Y-%m-%d}T00:00:00", end_datetime=f"{day:%Y-%m-%d}T23:59:59",
                 output_filename=out_path.name, output_directory=str(out_path.parent), overwrite=True,

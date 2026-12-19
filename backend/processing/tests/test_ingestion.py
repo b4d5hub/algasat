@@ -1,5 +1,6 @@
 """Ingestion worker tests with a fake Copernicus fetcher (handoff A4.3 acceptance criteria)."""
 from datetime import date
+from pathlib import Path
 
 import numpy as np
 from django.test import TestCase
@@ -112,3 +113,20 @@ class IngestionTests(StoreMixin, TestCase):
         unresolved = L.Dataset("G", L.UNRESOLVED + "SST", ("analysed_sst",), "daily", "sst")
         with self.assertRaises(ValueError):
             ingestion.ingest_one(FakeFetcher(), unresolved, self.aoi, self.day)
+
+
+class CredentialTests(TestCase):
+    def test_no_credentials_fails_fast_instead_of_prompting(self):
+        import os
+        import tempfile
+        from unittest import mock
+        with tempfile.TemporaryDirectory() as empty, mock.patch.dict(os.environ, {
+                "COPERNICUSMARINE_CREDENTIALS_DIRECTORY": empty, "COPERNICUSMARINE_SERVICE_USERNAME": "",
+                "COPERNICUSMARINE_SERVICE_PASSWORD": ""}):
+            with self.assertRaises(ingestion.MissingCredentials):
+                ingestion.copernicus_credentials()
+            with mock.patch.dict(os.environ, {"COPERNICUSMARINE_SERVICE_USERNAME": "u",
+                                              "COPERNICUSMARINE_SERVICE_PASSWORD": "p"}):
+                self.assertEqual(ingestion.copernicus_credentials(), ("u", "p"))
+            Path(empty, ".copernicusmarine-credentials").write_text("x")
+            self.assertEqual(ingestion.copernicus_credentials(), (None, None))
