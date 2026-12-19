@@ -1,4 +1,4 @@
-{% extends "marketing.html" %}
+{% extends layout|default:"marketing.html" %}
 {% load static ui %}
 {% block title %}{% t "nav.pricing" %} · AlgaSat{% endblock %}
 {% block head %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/pricing.css' %}?v=coast2">{% endblock %}
