@@ -65,15 +65,13 @@ def settings_context(request, demo):
         return {"tab": tab, "form": form}
     if tab == "notifications":
         initial = request.session.get("demo_channels", {"channels": ["email"], "language": lang}) if demo else {
-            "channels": owner.channels, "language": owner.language}
+            "channels": owner.channels, "language": owner.language, "whatsapp_number": owner.whatsapp_number}
         form = ChannelForm(post, PLANS["pro"] if demo else request.plan, lang, initial)
         if form.is_valid():
             if demo:
                 request.session["demo_channels"] = form.cleaned_data
             else:
-                owner.channels = form.cleaned_data["channels"]
-                owner.language = form.cleaned_data["language"]
-                owner.save(update_fields=["channels", "language"])
+                form.save(owner)
             messages.success(request, tr(lang, "alerts.saved"))
             return redirect(url)
         return {"tab": tab, "form": form}

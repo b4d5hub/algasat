@@ -271,7 +271,10 @@ class ZoneStatus(models.Model):
 
 
 class SiteReport(models.Model):
-    STATUSES = [("PENDING", "Pending"), ("RUNNING", "Running"), ("SUCCEEDED", "Succeeded"), ("FAILED", "Failed")]
+    STATUSES = [("QUOTE", "Quote requested"), ("PENDING", "Pending"), ("RUNNING", "Running"),
+                ("SUCCEEDED", "Succeeded"), ("FAILED", "Failed")]
+    enquiry = models.OneToOneField("portal.PilotEnquiry", null=True, blank=True, on_delete=models.SET_NULL,
+                                   related_name="report")
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     workspace = models.ForeignKey("portal.Workspace", on_delete=models.CASCADE, related_name="site_reports")
     zone = models.ForeignKey("portal.Zone", null=True, blank=True, on_delete=models.SET_NULL, related_name="site_reports")

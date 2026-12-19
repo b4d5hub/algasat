@@ -43,13 +43,29 @@ class SignupForm(LoginForm):
 
 class ChannelForm(forms.Form):
     channels = forms.MultipleChoiceField(widget=forms.CheckboxSelectMultiple)
+    whatsapp_number = forms.RegexField(r"^\+[1-9]\d{7,14}$", required=False,
+                                       widget=forms.TextInput(attrs={"type": "tel", "dir": "ltr", "placeholder": "+212600000000"}))
     language = forms.ChoiceField(choices=[("fr", "Français"), ("ar", "العربية")])
 
     def __init__(self, payload, plan, language, initial):
         super().__init__(payload, initial=initial)
         self.plan = plan
         self.ui_language = language
-        self.fields["channels"].choices = [("email", tr(language, "alerts.email")), ("telegram", "Telegram")]
+        self.fields["channels"].choices = [("email", tr(language, "alerts.email")), ("telegram", "Telegram"),
+                                            ("whatsapp", "WhatsApp")]
+        self.fields["whatsapp_number"].error_messages["invalid"] = tr(language, "alerts.number")
+
+    def clean_whatsapp_number(self):
+        number = self.cleaned_data["whatsapp_number"]
+        if "whatsapp" in self.cleaned_data.get("channels", []) and not number:
+            raise forms.ValidationError(tr(self.ui_language, "alerts.number"))
+        return number
+
+    def save(self, workspace):
+        fields = ("channels", "language", "whatsapp_number")
+        for field in fields:
+            setattr(workspace, field, self.cleaned_data[field])
+        workspace.save(update_fields=fields)
 
     def clean_channels(self):
         channels = self.cleaned_data["channels"]

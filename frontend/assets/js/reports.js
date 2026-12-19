@@ -13,7 +13,7 @@
 
   function update() {
     const query = normalize(search.value);
-    const counts = { all: 0, ready: 0, pending: 0 };
+    const counts = { all: 0, ready: 0, pending: 0, failed: 0 };
     rows.forEach(row => {
       const { status, period: years } = row.dataset;
       const matches = (!period.value || period.value === years)
@@ -44,4 +44,27 @@
     sort.onchange();
     update();
   });
+
+  const jobs = rows.filter(row => row.dataset.job);
+  if (!jobs.length) return;
+  const delay = jobs.every(row => row.dataset.phase === 'QUOTE') ? 60000 : 10000;
+  async function refresh() {
+    if (!document.hidden) {
+      try {
+        const response = await fetch(library.dataset.statusUrl, {cache:'no-store'});
+        if (response.redirected) return;
+        if (response.ok) {
+          const active = await response.json();
+          if (jobs.some(row => active[row.dataset.job] !== row.dataset.phase)) {
+            location.reload();
+            return;
+          }
+        }
+      } catch {
+        // Retry on the next poll after a temporary loss of connectivity.
+      }
+    }
+    setTimeout(refresh, delay);
+  }
+  setTimeout(refresh, delay);
 })();

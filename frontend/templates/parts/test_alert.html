@@ -2,7 +2,7 @@
 <section class="surface stack" id="test">
   <h2>{% t "setup.test" %}</h2><p>{% t "alerts.test_detail" %}</p>
   {% if results %}<ul class="test-results" aria-live="polite">
-    {% for channel, outcome in results.items %}<li><strong>{% if channel == "email" %}{% t "alerts.email" %}{% else %}<bdi>Telegram</bdi>{% endif %}</strong><span>{% t outcome %}</span></li>{% endfor %}
+    {% for channel, outcome in results.items %}<li><strong>{% if channel == "email" %}{% t "alerts.email" %}{% elif channel == "whatsapp" %}<bdi>WhatsApp</bdi>{% else %}<bdi>Telegram</bdi>{% endif %}</strong><span>{% t outcome %}</span></li>{% endfor %}
   </ul>{% endif %}
   <form method="post" action="{% url 'alert_test' %}" data-pending>
     {% csrf_token %}{% if step == 3 %}<input type="hidden" name="context" value="setup">{% endif %}

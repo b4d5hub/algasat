@@ -71,9 +71,9 @@
     pin.setLatLng(center);
     handles.forEach((handle,i) => handle.setLatLng(b[corners[i]]()));
     sizeInput.value = size;
-    next.href = next.dataset.url+'?'+new URLSearchParams({
-      lat:center.lat.toFixed(6), lon:center.lng.toFixed(6), size,
-      service:workspace.querySelector("input[name=service]:checked").value
+    const service = workspace.querySelector("input[name=service]:checked").value;
+    next.href = (service === 'report' ? next.dataset.report : next.dataset.url)+'?'+new URLSearchParams({
+      lat:center.lat.toFixed(6), lon:center.lng.toFixed(6), size, service
     });
     target.dataset.selectionValid = 'true';
     target.dispatchEvent(new CustomEvent('zone-selection',{bubbles:true,detail:{lat:center.lat,lon:center.lng,size,valid:true}}));

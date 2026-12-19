@@ -48,13 +48,17 @@ python manage.py collectstatic --noinput
 
 Create a short-lived branch such as `feature/dashboard` from `main` and open a pull request against `main`. Include schema migrations and tests with the change.
 
-## Planned data flow
+## Client data flow
 
-Copernicus downloads, automated scoring, scheduled alerts, bot linking and production PostgreSQL are planned integrations. The current dashboard reads stored observations.
+Use `/login/` for database-backed pages. The separate `/demo/` previews use illustrative data. The dashboard and API share Django users, workspaces and zones. On the zone detail page the layer selector uses the authenticated monitoring API for processed imagery and bloom features when available.
+
+The order form saves the enquiry and a `QUOTE` report together. After the customer accepts the quote, staff select the report under **Processing → Site reports** in Django admin and run **Queue reports for accepted quotes**. The processing worker picks up `PENDING` reports. The report library refreshes active statuses and serves completed PDF and CSV files to the owner. Existing manually uploaded PDFs remain available.
+
+Follow the [backend runbook](docs/BACKEND_RUNBOOK.md) to configure storage, regions, data ingestion and the worker. For local tests with prepared data, run `python manage.py process_ready --skip-alerts` from `backend/`. The normal worker can send external notifications. Payment simulation and live provider configuration are independent of the web connection.
 
 ```mermaid
 flowchart LR
-    Source[Copernicus Marine] -->|One regional grid per day| Job[run_daily]
+    Source[Copernicus Marine] --> Ingest[ingest] --> Job[process_ready]
     Job --> Score[Zone scores and FR/AR bulletins]
     Score --> DB[(PostgreSQL)]
     Browser[Browser] <-->|HTML and forms| Web[Django web app]
@@ -63,8 +67,8 @@ flowchart LR
     Job -->|After saving results| Alerts
     Alerts --> Email[Email]
     Alerts --> Telegram[Telegram]
-    Bot[run_bot] <-->|Chat linking| Telegram
-    Bot <--> DB
+    Alerts --> WhatsApp
+    Job --> Reports[PDF and CSV] --> Web
 ```
 
 See the [software plan](docs/AlgaSat_Software_Plan.md), [product brief](docs/PRODUCT.md) and [design guidelines](docs/DESIGN.md).

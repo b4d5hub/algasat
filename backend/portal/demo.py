@@ -24,7 +24,7 @@ DEMO_REPORTS = [
 ]
 
 
-def dashboard_items():
+def dashboard_items(session=None):
     """Illustrative data for the development preview, independent of the database."""
     end = date(2026, 12, 19)
     rng = Random(18)
@@ -34,7 +34,10 @@ def dashboard_items():
         ("Sidi R’bat", 30.085, -9.80, "watch", 2.4, .89),
         ("Aglou", 29.805, -9.93, "normal", 1.3, .96),
     ]:
-        zone = SimpleNamespace(name=name, latitude=lat, longitude=lon, size=8, pk=len(items) + 1)
+        zone = SimpleNamespace(name=name, latitude=lat, longitude=lon, size=15 if name == "Tifnit" else 8, pk=len(items) + 1)
+        if session is not None:
+            vars(zone).update(session.get(f"demo_zone_{zone.pk}", {}))
+            zone.alerts_enabled = session.get(f"demo_alerts_{zone.pk}", True)
         values = []
         for offset in range(59, -1, -1):
             base = rng.uniform(1.25, 1.8)
@@ -47,5 +50,5 @@ def dashboard_items():
             values.append({"date": end - timedelta(days=offset), "value": round(value, 2) if value else None, "status": signal,
                            "low": 1, "high": 2})
         items.append({"zone": zone, "status": status, "age": 0, "values": values,
-                      "last": SimpleNamespace(date=end, chlorophyll=level, quality=quality)})
+                      "last": SimpleNamespace(date=end, chlorophyll=level, quality=quality, lower=1, upper=2)})
     return items

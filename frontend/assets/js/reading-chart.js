@@ -1,10 +1,11 @@
-function drawReadingChart(canvas, points, color, demo = false) {
+function drawReadingChart(canvas, points, color, demo = false, plugins = []) {
   const dates = new Intl.DateTimeFormat(document.documentElement.lang, {
     day: "numeric", month: "short", timeZone: "UTC", numberingSystem: "latn",
   });
   const last = points.findLastIndex(p => p.value != null);
   const chartBox = canvas.closest(".history");
   const large = !!canvas.closest(".timeline");
+  const detail = !!canvas.closest(".detail-history");
   const font = getComputedStyle(document.body).fontFamily;
   const tick = context => ({ family: font, size: context.chart.width < 500 ? 11 : large ? 18 : 15 });
   const values = points.map(p => p.value);
@@ -12,6 +13,7 @@ function drawReadingChart(canvas, points, color, demo = false) {
   canvas.setAttribute("aria-label", chartBox.querySelector("h2").textContent.trim() + " " + chartBox.querySelector("#reading").textContent);
   return new Chart(canvas, {
     type: "line",
+    plugins,
     data: {
       labels: points.map(p => dates.format(new Date(p.date))),
       datasets: [
@@ -29,13 +31,14 @@ function drawReadingChart(canvas, points, color, demo = false) {
       plugins: {
         filler: { drawTime: "beforeDatasetsDraw" },
         legend: { display: false }, tooltip: { filter: item => item.datasetIndex === 2 },
-        title: { display: true, text: "mg/m³", align: "start", color: "#35424d", font: tick, padding: 4 },
+        title: { display: true, text: "mg/m³", align: "start", color: "#35424d", font: tick,
+          padding: detail ? { top: 2, bottom: 14 } : 4 },
       },
       scales: {
         x: { grid: { display: false }, ticks: {
           color: "#35424d", autoSkip: false, maxRotation: 0, font: tick, padding: 8,
           callback(value) {
-            const intervals = Math.max(1, Math.min(large ? 6 : 4, Math.floor(this.chart.width / 110)));
+            const intervals = Math.max(1, Math.min(large ? 6 : detail ? 5 : 4, Math.floor(this.chart.width / 110)));
             for (let i = 0; i < intervals; i++) {
               if (value === Math.round(i * points.length / intervals)) return this.getLabelForValue(value);
             }
@@ -43,7 +46,7 @@ function drawReadingChart(canvas, points, color, demo = false) {
           },
         } },
         y: { beginAtZero: true, grid: { color: "#d5ded9" }, ticks: {
-          color: "#35424d", maxTicksLimit: large ? 5 : 9, font: tick, padding: 9,
+          color: "#35424d", maxTicksLimit: large || detail ? 5 : 9, font: tick, padding: 9,
           format: large ? { minimumFractionDigits: 1, maximumFractionDigits: 4 } : {},
         } },
       },

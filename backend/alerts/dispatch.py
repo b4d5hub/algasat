@@ -1,4 +1,4 @@
-"""Send queued status-change notifications (email + WhatsApp). Called by the worker."""
+"""Deliver queued status changes through the workspace's enabled channels."""
 import logging
 
 from django.conf import settings
@@ -9,7 +9,7 @@ from django.utils import timezone
 
 from billing.services import active_plan
 from portal.models import AlertLog
-from .channels import whatsapp
+from .channels import telegram, whatsapp
 from .channels.email import OPT_OUT_SALT
 from .messages import STATUS, LAYER, notification, t
 from .models import StatusNotification
@@ -41,7 +41,9 @@ def send_pending(limit=200):
     for item in StatusNotification.objects.filter(sent_at__isnull=True).select_related("zone__workspace__user")[:limit]:
         workspace = item.zone.workspace
         outcome = {}
-        if active_plan(workspace) and not item.synthetic:
+        if not item.zone.alerts_enabled:
+            outcome["skipped"] = "alerts_disabled"
+        elif active_plan(workspace) and not item.synthetic:
             subject, body = notification(item.zone, item.layer, item.status, item.previous_status or None,
                                          item.observation_date, workspace.language)
             for channel in workspace.channels:
@@ -50,6 +52,9 @@ def send_pending(limit=200):
                         outcome[channel] = _email(workspace, subject, body)
                     elif channel == "whatsapp":
                         outcome[channel] = _whatsapp(workspace, item, body)
+                    elif channel == "telegram":
+                        outcome[channel] = (telegram.deliver(workspace, subject, body)
+                                            if settings.TELEGRAM_TOKEN and workspace.telegram_chat_id else "unavailable")
                 except (OSError, ValueError) as exc:
                     log.warning("alert %s via %s failed: %s", item.pk, channel, exc)
                     outcome[channel] = "failed"

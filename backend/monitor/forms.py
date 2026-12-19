@@ -39,7 +39,7 @@ class ZoneForm(forms.Form):
     longitude = Coordinate()
     size = forms.IntegerField(widget=RangeInput(attrs={"aria-describedby": "size-limit"}))
 
-    def __init__(self, payload, plan, language, initial):
+    def __init__(self, payload, plan, language, initial, select_size=False):
         if payload and re.fullmatch(r"-?\d+(?:\.\d+)?;-?\d+(?:\.\d+)?", payload.get("suggestion", "")):
             payload = payload.copy()
             payload["latitude"], payload["longitude"] = payload["suggestion"].split(";")
@@ -50,6 +50,9 @@ class ZoneForm(forms.Form):
         field.min_value, field.max_value = region()["minimum"], plan.maximum
         field.widget.attrs.update(min=field.min_value, max=field.max_value, step=1)
         field.validators.extend([MinValueValidator(field.min_value), MaxValueValidator(field.max_value)])
+        if select_size:
+            field.widget = forms.Select(choices=[(value, f"{value} × {value} km")
+                                                 for value in range(field.min_value, field.max_value + 1)])
 
     def clean(self):
         data = super().clean()

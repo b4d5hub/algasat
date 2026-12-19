@@ -12,6 +12,31 @@
   </header>
   {% if full %}
     <section class="surface stack"><p>{% t "dash.limit" %}</p><a href="{% url 'pricing' %}" class="btn">{% t "nav.pricing" %}</a></section>
+  {% elif onboarding %}
+    <section class="onboarding-zone">
+      <div class="onboarding-zone-copy">
+        <h2>{% t 'add.location_title' %}</h2>
+        <p>{% t 'add.location_intro' %}</p>
+      </div>
+      <form class="onboarding-zone-form" method="post" data-pending>
+        {% csrf_token %}
+        <div class="surface stack onboarding-zone-settings">
+          {% include "parts/errors.html" %}
+          {% include "parts/field.html" with field=form.name label="zone.name" %}
+          <div class="field"><label for="id_size">{% t "add.dimensions" %}</label>{{ form.size }}
+            <small>{% t 'add.maximum' maximum=active_plan.maximum %}</small>
+            {% if form.size.errors %}<ul class="field-errors">{% for error in form.size.errors %}<li>{{ error }}</li>{% endfor %}</ul>{% endif %}</div>
+          <div class="onboarding-zone-center"><strong>{% t 'add.center' %}</strong><div class="form-grid">
+            {% include "parts/field.html" with field=form.latitude label="zone.latitude" %}
+            {% include "parts/field.html" with field=form.longitude label="zone.longitude" %}
+          </div><p>{% t 'add.area' %}: <output id="box-size" dir="ltr">{{ form.size.value }} × {{ form.size.value }} km</output></p></div>
+          <div class="onboarding-alert"><strong>{% t 'add.alerts_title' %}</strong><label>{% t 'add.alerts' %}<input type="hidden" name="alerts_enabled" value="off"><input type="checkbox" role="switch" name="alerts_enabled" value="on" checked></label><small>{% t 'add.alerts_detail' %}</small></div>
+          {% if suggestion %}<div class="notice suggestion"><bdi>{{ suggestion.0|unlocalize }}, {{ suggestion.1|unlocalize }}</bdi><button class="btn quiet" name="suggestion" value="{{ suggestion.0|unlocalize }};{{ suggestion.1|unlocalize }}" type="submit">{% t "zone.suggestion" %}</button></div>{% endif %}
+          <button class="btn" type="submit">{% t 'setup.continue' %}</button>
+        </div>
+        {% include "parts/map.html" %}
+      </form>
+    </section>
   {% else %}
     <a class="map-jump editor-jump" href="#map-panel">{% t "dash.map_link" %}{% include "parts/icon.html" with icon="down" %}</a>
     <form class="map-layout" method="post" data-pending>

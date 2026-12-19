@@ -7,7 +7,9 @@
   display:flex;
   align-items:center;
 }
-.states { gap:1.45em; border-bottom:1px solid #afc8bd; }
+.states { gap:1.45em; border-bottom:1px solid #afc8bd; flex-wrap:wrap; }
+.library .records [data-status=failed] .pending { color:#962a1b; background:#ffe7e1; }
+.library .file-actions:has(a:nth-child(3)) { gap:.15em; flex-wrap:wrap; font-size:.86em; }
 .states button {
   gap:.6em; font-size:1.16em; padding:.66em .28em .84em; color:#394154;
   position:relative; letter-spacing:-.02em;

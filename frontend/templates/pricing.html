@@ -15,7 +15,7 @@
       <p>{% t 'price.once' %}</p>
     </div>
     <strong>{% t 'price.quote' %}</strong>
-    <a class="choice" href="{% url 'contact' %}?service=report">{% t 'price.request' %}{% include 'parts/icon.html' with icon='arrow' %}</a>
+    <a class="choice" href="{% url 'report_order' %}">{% t 'price.request' %}{% include 'parts/icon.html' with icon='arrow' %}</a>
   </section>
   <h2 id="compare">{% t 'price.compare' %}</h2>
   <p>{% t 'price.subtitle' %}</p>
