@@ -13,3 +13,6 @@ data/cache/
 *.log
 /images/
 /*.pdf
+
+backend/object-store/
+.env

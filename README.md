@@ -24,7 +24,9 @@ Open [the local app](http://127.0.0.1:8767/). Checkout runs in test mode. Measur
 | [backend/accounts](backend/accounts/) | Authentication and notification preference forms |
 | [backend/billing](backend/billing/) | Plans, limits and subscription eligibility |
 | [backend/monitor](backend/monitor/) | Zone placement, observation filtering, seasonal comparisons and bulletin display |
-| [backend/alerts](backend/alerts/) | Test notifications via email and Telegram |
+| [backend/processing](backend/processing/) | Copernicus ingestion, baselines, CHL/SST/SPM rasters, bloom polygons, zone statuses, site reports ([runbook](docs/BACKEND_RUNBOOK.md)) |
+| [backend/api](backend/api/) | REST API for the frontend, docs at `/api/docs/` ([integration guide](docs/FRONTEND_INTEGRATION.md)) |
+| [backend/alerts](backend/alerts/) | Status-change alerts by Email and WhatsApp (FR/AR), test notifications |
 | [backend/portal](backend/portal/) | Request handlers, translations, shared models and migration history |
 | [backend/tests](backend/tests/) | Integration tests across modules |
 | [data](data/) | Coverage bounds, quality and freshness limits, planned scoring thresholds and an empty backtest event list |

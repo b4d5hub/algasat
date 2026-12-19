@@ -1,5 +1,5 @@
 from django.contrib import admin
-from django.urls import path
+from django.urls import include, path
 
 from portal import views as v
 from portal.geocoding import search as place_search
@@ -31,6 +31,7 @@ urlpatterns = [
     path("alerts/unsubscribe/<str:token>/", v.unsubscribe, name="unsubscribe"),
     path("health/", v.health, name="health"),
     path("admin/", admin.site.urls),
+    path("", include("api.urls")),
 ]
 
 handler404 = "portal.views.not_found"
