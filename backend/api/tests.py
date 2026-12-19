@@ -3,7 +3,7 @@ from datetime import timedelta
 
 import rasterio
 from django.core import mail
-from django.test import TestCase, override_settings
+from django.test import Client, TestCase, override_settings
 from rest_framework.test import APIClient
 
 from alerts import dispatch
@@ -88,6 +88,13 @@ class ApiTests(StoreMixin, TestCase):
         self.assertEqual(png["leaflet_bounds"][0][0], png["bounds"][1])
         blooms = self.client.get(f"/api/monitoring/areas/{self.aoi.id}/blooms?from={DAY}&to={DAY}").json()
         self.assertEqual((blooms["type"], len(blooms["features"])), ("FeatureCollection", 1))
+        browser = Client()
+        browser.force_login(self.workspace.user)
+        page = browser.get(f"/zones/{self.zone.pk}/")
+        links = page.context["layers"]
+        self.assertEqual(browser.get(links["chl"]["url"]).json()["layers"], layers["layers"])
+        self.assertEqual(browser.get(links["events"]["url"]).json()["features"], blooms["features"])
+        self.assertTrue(b"".join(browser.get(png["url"]).streaming_content).startswith(b"\x89PNG"))
         self.assertEqual(self.client.get(f"/api/zones/{self.zone.id}/history?from={DAY - timedelta(days=100)}&to={DAY}").json()["error"],
                          "history_limit")
         self.assertEqual(self.client.get(f"/api/zones/{self.zone.id}/export.csv").status_code, 403)
@@ -98,6 +105,20 @@ class ApiTests(StoreMixin, TestCase):
 
     def test_site_report_job(self):
         self.processed()
+        browser = Client()
+        browser.force_login(self.workspace.user)
+        response = browser.post("/reports/new/", {"zone": self.zone.pk, "start": "2022-01-01",
+                                                  "end": DAY.isoformat(), "layers": ["chl"]})
+        self.assertRedirects(response, "/reports/")
+        quote = self.workspace.site_reports.get()
+        self.assertEqual(quote.status, "QUOTE")
+        self.assertContains(browser.get("/reports/"), "Devis demandé")
+        self.assertEqual(reports.run_pending(), [])
+        self.assertEqual(browser.get(f"/reports/{quote.pk}/download/").status_code, 404)
+        from django.contrib import admin
+        from processing.models import SiteReport
+        model_admin = admin.site._registry[SiteReport]
+        model_admin.approve_quotes(response.wsgi_request, self.workspace.site_reports.all())
         r = self.client.post("/api/site-reports", {"zone_id": self.zone.id, "period_start": "2022-01-01",
                                                    "period_end": DAY.isoformat(), "layers": ["chl"]}, format="json")
         self.assertEqual((r.status_code, r.json()["status"]), (202, "PENDING"))
@@ -107,6 +128,15 @@ class ApiTests(StoreMixin, TestCase):
         self.assertGreater(report["summary"]["chl"]["valid_days"], 30)
         pdf = self.client.get(report["pdf_url"])
         self.assertTrue(b"".join(pdf.streaming_content).startswith(b"%PDF"))
+        for pk in [quote.pk, report["id"]]:
+            self.assertContains(browser.get("/reports/"), f"/reports/{pk}/preview/")
+            self.assertContains(browser.get("/dashboard/"), f"/reports/{pk}/download/")
+            self.assertTrue(b"".join(browser.get(f"/reports/{pk}/download/").streaming_content).startswith(b"%PDF"))
+            self.assertTrue(b"".join(browser.get(f"/reports/{pk}/csv/").streaming_content))
+        from django.contrib.auth import get_user_model
+        browser.force_login(get_user_model().objects.create_user(username="stranger"))
+        for action in ("download", "preview", "csv"):
+            self.assertEqual(browser.get(f"/reports/{quote.pk}/{action}/").status_code, 404)
 
     @override_settings(EMAIL_HOST="smtp.test", DEFAULT_FROM_EMAIL="alerts@algasat.ma",
                        EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend")

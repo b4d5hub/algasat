@@ -1,31 +1,49 @@
-{% extends "base.html" %}
-{% load ui %}
+{% extends "dashboard.html" %}
+{% load static ui %}
 {% block title %}{% t "billing.title" %} · AlgaSat{% endblock %}
+{% block body_class %}{{ block.super }} checkout-page{% endblock %}
+{% block head %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/checkout.css' %}?v=1">{% endblock %}
 {% block content %}
-<div class="wrap workspace">
-  <header class="page-header">
-    <a class="back" href="{% url 'pricing' %}">{% include "parts/icon.html" with icon="back" %}{% t "nav.pricing" %}</a>
+<div class="desk checkout">
+  <a class="checkout-back" href="{% url 'pricing' %}">{% include "parts/icon.html" with icon="back" %}{% t "nav.pricing" %}</a>
+  <header class="checkout-heading">
     <h1>{% t "billing.title" %}</h1>
+    <p>{% t "billing.subtitle" %}</p>
   </header>
   {% if simulated %}<p class="notice warning">{% t "billing.simulated" %}</p>{% endif %}
   {% if conflict %}<p class="notice error" role="alert">{% t "billing.conflict" %}</p>{% endif %}
-  <div class="columns">
-    <section class="surface stack">
-      <h2><bdi>{{ plan.name }}</bdi></h2>
-      {% if simulated %}<p class="price"><strong><bdi>{{ plan.price }}</bdi></strong> {% t "price.month" %}</p>{% endif %}
-      {% include "parts/plan_spec.html" %}
-    </section>
-    {% if simulated and not conflict %}
-    <form method="post" class="surface stack" data-pending>
-      {% csrf_token %}<h2>{% include "parts/icon.html" with icon="card" %} {% t "billing.card" %}</h2>
-      <div class="field"><label for="card-number">{% t "billing.card_number" %}</label><input id="card-number" value="4242 4242 4242 4242" dir="ltr" readonly></div>
-      <div class="form-grid">
-        <div class="field"><label for="expiry">{% t "billing.expiry" %}</label><input id="expiry" value="12/34" dir="ltr" readonly></div>
-        <div class="field"><label for="cvc">CVC</label><input id="cvc" value="123" dir="ltr" readonly></div>
+  <div class="checkout-grid">
+    <section class="checkout-offer">
+      <h2>{% t "billing.your_offer" %}</h2>
+      <div class="checkout-plan">
+        <div class="checkout-plan-title"><h3><bdi>{{ plan.name }}</bdi></h3>{% if plan.key == 'pro' %}<span>{% t "price.recommended" %}</span>{% endif %}</div>
+        {% if simulated %}<p class="checkout-price"><strong><bdi>{{ plan.price }}</bdi> MAD</strong> / {% t "price.month" %}</p>{% else %}<p class="checkout-price">{% t "price.unset" %}</p>{% endif %}
+        <p class="checkout-cycle">{% t "billing.monthly" %}</p>
+        {% include "parts/plan_spec.html" %}
+        <a class="checkout-change" href="{% url 'pricing' %}">{% t "billing.change_plan" %}{% include "parts/icon.html" with icon="arrow" %}</a>
       </div>
-      <button class="btn" type="submit">{% t "billing.pay" %} <bdi>{{ plan.price }} MAD</bdi></button>
-    </form>
-    {% elif not simulated %}<section class="surface"><p>{% t "billing.unavailable" %}</p></section>{% endif %}
+      <aside class="checkout-help"><span>{% include "parts/icon.html" with icon="help" %}</span><div><strong>{% t "billing.help_title" %}</strong><p>{% t "billing.help_text" %}</p></div></aside>
+    </section>
+    <section class="checkout-payment">
+      <h2>{% t "billing.payment_title" %}</h2>
+      {% if simulated and not conflict %}
+      <form method="post" class="checkout-form" data-pending>
+        {% csrf_token %}
+        <div class="checkout-method"><span>{% include "parts/icon.html" with icon="card" %}{% t "billing.card" %}</span><small>VISA · Mastercard</small></div>
+        <div class="field"><label for="cardholder">{% t "billing.cardholder" %}</label><input id="cardholder" autocomplete="cc-name" placeholder="{{ client_name }}"></div>
+        <div class="field"><label for="card-number">{% t "billing.card_number" %}</label><input id="card-number" autocomplete="cc-number" inputmode="numeric" placeholder="{% t 'billing.card_number' %}" dir="ltr"></div>
+        <div class="form-grid">
+          <div class="field"><label for="expiry">{% t "billing.expiry" %}</label><input id="expiry" autocomplete="cc-exp" placeholder="MM / AA" dir="ltr"></div>
+          <div class="field"><label for="cvc">CVC</label><input id="cvc" autocomplete="cc-csc" inputmode="numeric" placeholder="CVC" dir="ltr"></div>
+        </div>
+        <div class="field"><label for="billing-email">{% t "billing.email" %}</label><input id="billing-email" type="email" autocomplete="email" value="{{ request.user.email }}" dir="ltr"></div>
+        <details class="billing-address"><summary>{% include "parts/icon.html" with icon="pin" %}{% t "billing.address" %}<i></i></summary><div class="field"><label for="billing-address">{% t "billing.address" %}</label><input id="billing-address" autocomplete="street-address"></div></details>
+        <p class="checkout-secure">{% include "parts/icon.html" with icon="lock" %}{% t "billing.secure" %}</p>
+        <button class="btn checkout-submit" type="submit">{% t "billing.confirm" %} <bdi>{{ plan.price }} MAD / {% t "price.month" %}</bdi></button>
+      </form>
+      {% elif not simulated %}<p>{% t "billing.unavailable" %}</p>{% endif %}
+    </section>
   </div>
+  <p class="checkout-note">{% t "billing.manage_note" %}</p>
 </div>
 {% endblock %}

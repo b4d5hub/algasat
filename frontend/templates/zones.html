@@ -10,7 +10,7 @@
 <div class="desk zone-manager">
   <div class="dash-heading">
     <div><h1>{% t 'nav.dashboard' %}</h1><p>{% t 'zones.intro' %}</p></div>
-    <a class="btn" {% if demo %}data-demo{% endif %} href="{% if items|length >= active_plan.zones %}{% url 'pricing' %}{% else %}{% url 'zone_add' %}{% endif %}">{% include 'parts/icon.html' with icon='plus' %}{% t 'zone.add' %}</a>
+    <a class="btn" href="{% if items|length >= active_plan.zones %}{% url 'pricing' %}{% else %}{{ add_zone_url }}{% endif %}">{% include 'parts/icon.html' with icon='plus' %}{% t 'zone.add' %}</a>
   </div>
   {% if items %}
   {% include "parts/dashboard_map.html" %}
@@ -46,20 +46,20 @@
         {% for item in items %}
         {% with zone=item.zone %}
         <tr class="signal-{{ item.status }}" data-status="{{ item.status }}">
-          <th scope="row"><div><b class="number">{{ forloop.counter }}</b><bdi>{{ zone.name }}</bdi></div></th>
+          <th scope="row"><div><b class="number">{{ forloop.counter }}</b><a href="{% if demo %}{% url 'zone_demo' zone.pk %}{% else %}{% url 'zone' zone.pk %}{% endif %}"><bdi>{{ zone.name }}</bdi></a></div></th>
           <td data-label="{% t 'zones.dimensions' %}"><bdi>{{ zone.size }} × {{ zone.size }} km</bdi></td>
           <td><span class="signal">{% if item.status == 'priority' %}{% t 'dash.priority' %}{% else %}{% with key='status.'|add:item.status %}{% t key %}{% endwith %}{% endif %}</span></td>
           <td><button role="switch" aria-label="{% t 'dash.alerts' %} · {{ zone.name }}" aria-checked="{{ zone.alerts_enabled|yesno:'true,false' }}" data-url="{% if demo %}{% url 'demo_alerts' zone.pk %}{% else %}{% url 'zone_alerts' zone.pk %}{% endif %}"></button></td>
           <td><div class="file-actions">
             <button data-zone="{{ item.index }}" aria-label="{% t 'zones.locate' %} · {{ zone.name }}">{% include 'parts/icon.html' with icon='locate' %}</button>
-            <a aria-label="{% t 'zone.edit' %} · {{ zone.name }}" {% if demo %}data-demo href="{% url 'login' %}"{% else %}href="{% url 'zone_edit' zone.pk %}"{% endif %}>{% include 'parts/icon.html' with icon='edit' %}</a>
+            <a aria-label="{% t 'zone.edit' %} · {{ zone.name }}" href="{% if demo %}{% url 'zone_edit_demo' zone.pk %}{% else %}{% url 'zone_edit' zone.pk %}{% endif %}">{% include 'parts/icon.html' with icon='edit' %}</a>
             <button aria-label="{% t 'library.actions' %} · {{ zone.name }}" data-options="options-{{ zone.pk }}">•••</button>
           </div>
           <dialog id="options-{{ zone.pk }}">
             <form method="dialog"><button aria-label="{% t 'action.close' %}">×</button></form>
             <h2>{{ zone.name }}</h2>
-            <a href="{% if demo %}{{ dashboard_url }}#zone-{{ item.index }}{% else %}{% url 'zone' zone.pk %}{% endif %}">{% t 'action.show' %} · {{ zone.name }}</a>
-            <a href="{% url 'contact' %}?service=report&amp;lat={{ zone.latitude|stringformat:'f' }}&amp;lon={{ zone.longitude|stringformat:'f' }}&amp;size={{ zone.size }}">{% t 'co.ask' %}</a>
+            <a href="{% if demo %}{% url 'zone_demo' zone.pk %}{% else %}{% url 'zone' zone.pk %}{% endif %}">{% t 'action.show' %} · {{ zone.name }}</a>
+            <a href="{{ order_url }}?zone={{ zone.pk }}">{% t 'co.ask' %}</a>
             {% if not demo %}<a href="{% url 'zone' zone.pk %}#delete-zone">{% t 'zone.delete' %}</a>{% endif %}
           </dialog></td>
         </tr>
@@ -73,13 +73,6 @@
     <output data-single="{% t 'zones.one' %}" data-plural="{% t 'zones.count' %}"></output>
     {% if demo %}<span>{% t 'dash.demo' %}</span>{% endif %}
   </div>
-  {% if demo %}
-  <dialog id="demo-edit">
-    <form method="dialog"><button aria-label="{% t 'action.close' %}">×</button></form>
-    <h2>{% t 'dash.demo' %}</h2><p>{% t 'zones.demo' %}</p>
-    <a class="btn" href="{% url 'login' %}?next={{ zones_url }}">{% t 'nav.login' %}</a>
-  </dialog>
-  {% endif %}
   {% else %}
   <section class="panel empty-desk"><h2>{% t 'dash.empty' %}</h2><p>{% t 'dash.empty_detail' %}</p></section>
   {% endif %}

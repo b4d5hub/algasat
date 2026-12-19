@@ -52,3 +52,10 @@ class ZoneAlertAdmin(admin.ModelAdmin):
 @admin.register(models.SiteReport)
 class SiteReportAdmin(admin.ModelAdmin):
     list_display = ("created_at", "name", "workspace", "status", "period_start", "period_end")
+    list_filter = ("status",)
+    actions = ("approve_quotes",)
+
+    @admin.action(description="Queue reports for accepted quotes", permissions=["change"])
+    def approve_quotes(self, request, queryset):
+        count = queryset.filter(status="QUOTE").update(status="PENDING")
+        self.message_user(request, f"{count} report(s) queued.")

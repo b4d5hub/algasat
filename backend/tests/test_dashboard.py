@@ -4,7 +4,7 @@ from django.contrib.auth import get_user_model
 from django.test import TestCase
 from django.utils import timezone
 
-from portal.models import Workspace
+from portal.models import PilotEnquiry, Workspace
 
 
 class DashboardTests(TestCase):
@@ -16,6 +16,119 @@ class DashboardTests(TestCase):
             expires_on=self.today + timedelta(days=2), setup_complete=True,
         )
         self.client.force_login(self.user)
+
+    def test_zone_detail_and_alert_control(self):
+        zone = self.workspace.zones.create(name="Tifnit", latitude=30.2, longitude=-9.74, size=15)
+        url = f"/zones/{zone.pk}/"
+        page = self.client.get(url)
+        self.assertContains(page, 'href="/zones/" aria-current="page"')
+        self.assertNotContains(page, 'id="detail-points"')
+        self.assertNotContains(page, "None mg")
+        zone.baseline = "ready"
+        zone.save()
+        zone.observations.create(date=self.today, chlorophyll=3.8, lower=1, upper=2,
+                                 quality=.94, status="priority", bulletin_fr="Test")
+        page = self.client.get(url)
+        self.assertContains(page, f"item={zone.pk}-{self.today.isoformat()}")
+        self.assertEqual(len(page.context["chart"]), 60)
+        self.assertEqual(page.context["chart"][-1]["value"], 3.8)
+        self.assertRedirects(self.client.post(url + "alerts/", {"enabled": "false", "detail": "1"}), url)
+        zone.refresh_from_db()
+        self.assertFalse(zone.alerts_enabled)
+        self.assertEqual(self.client.get(f"/zones/{zone.pk + 1}/").status_code, 404)
+
+    def test_zone_editor_preserves_baseline_until_geometry_changes(self):
+        zone = self.workspace.zones.create(name="Tifnit", latitude=30.2000001, longitude=-9.74,
+                                           size=15, baseline="ready", alerts_enabled=False)
+        url = f"/zones/{zone.pk}/edit/"
+        page = self.client.get(url)
+        self.assertContains(page, 'href="/zones/" aria-current="page"')
+        self.assertContains(page, 'value="30.200000"')
+        self.assertFalse(page.context["alerts_enabled"])
+        data = {"name": "Tifnit Sud", "latitude": "30.200000", "longitude": "-9.740000",
+                "size": "15", "alerts_enabled": "on"}
+        self.assertRedirects(self.client.post(url, data), f"/zones/{zone.pk}/")
+        zone.refresh_from_db()
+        self.assertEqual((zone.name, zone.alerts_enabled, zone.baseline, zone.revision),
+                         ("Tifnit Sud", True, "ready", 1))
+        self.assertEqual(zone.latitude, 30.2000001)
+        data.update(size="12", alerts_enabled="off")
+        self.assertRedirects(self.client.post(url, data), f"/zones/{zone.pk}/")
+        zone.refresh_from_db()
+        self.assertEqual((zone.size, zone.alerts_enabled, zone.baseline, zone.revision), (12, False, "pending", 2))
+        zone.geometry_edits = 3
+        zone.save()
+        page = self.client.post(url, {**data, "size": "10"})
+        self.assertTemplateUsed(page, "zone_add.html")
+        self.assertTrue(page.context["form"].non_field_errors())
+        zone.refresh_from_db()
+        self.assertEqual(zone.size, 12)
+
+    def test_add_zone_dashboard(self):
+        page = self.client.get("/zones/new/")
+        self.assertContains(page, 'href="/zones/" aria-current="page"')
+        self.assertContains(page, 'id="zone-map"')
+        self.assertContains(page, "Localiser la zone")
+        self.assertContains(page, "Paramètres de la zone")
+        self.assertContains(page, '<select name="size" id="id_size"')
+        data = {"name": "Tifnit", "latitude": "30.200000", "longitude": "-9.740000",
+                "size": 15, "alerts_enabled": "off"}
+        for invalid in ({"latitude": 0}, {"size": 31}):
+            page = self.client.post("/zones/new/", {**data, **invalid})
+            self.assertTrue(page.context["form"].errors)
+            self.assertFalse(page.context["alerts_enabled"])
+        self.assertFalse(self.workspace.zones.exists())
+        response = self.client.post("/zones/new/", data)
+        zone = self.workspace.zones.get()
+        self.assertRedirects(response, f"/zones/{zone.pk}/")
+        self.assertFalse(zone.alerts_enabled)
+        self.assertEqual(zone.size, 15)
+        self.workspace.plan = "essentiel"
+        self.workspace.save()
+        self.assertNotContains(self.client.post("/zones/new/", data), 'id="zone-map"')
+        self.assertEqual(self.workspace.zones.count(), 1)
+
+    def test_channel_settings_reach_worker(self):
+        from alerts.dispatch import send_pending
+        from alerts.models import StatusNotification
+        url = "/settings/?tab=notifications"
+        data = {"channels": ["whatsapp"], "language": "fr"}
+        self.assertContains(self.client.post(url, data), "Saisissez un numéro")
+        data["whatsapp_number"] = "+212600000000"
+        self.assertRedirects(self.client.post(url, data), url)
+        self.assertEqual(self.client.get("/api/account").json()["whatsapp_number"], data["whatsapp_number"])
+        zone = self.workspace.zones.create(name="Muted", latitude=30, longitude=-10, size=10, alerts_enabled=False)
+        note = StatusNotification.objects.create(zone=zone, layer="chl", observation_date=self.today, status="VIGILANCE")
+        send_pending()
+        note.refresh_from_db()
+        self.assertEqual(note.outcome, {"skipped": "alerts_disabled"})
+
+    def test_report_quote(self):
+        zone = self.workspace.zones.create(name="Tifnit", latitude=30.2, longitude=-9.74, size=15)
+        url = "/reports/new/"
+        self.assertContains(self.client.get(url), 'id="quote-map"')
+        form = self.client.get(url, {"lat": 30.2, "lon": -9.74, "size": 9.5}).context["form"]
+        self.assertEqual((form.initial["zone"], form.initial["size"]), ("new", 9.5))
+        data = {"zone": zone.pk, "start": "2025-01-01", "end": "2025-12-31", "layers": ["chl", "sst"]}
+        for invalid in ({"zone": zone.pk + 1}, {"layers": []}, {"end": "2024-12-31"}, {"zone": "new"}):
+            self.assertTrue(self.client.post(url, {**data, **invalid}).context["form"].errors)
+        self.assertFalse(PilotEnquiry.objects.exists())
+        self.assertRedirects(self.client.post(url, data), "/reports/")
+        quote = PilotEnquiry.objects.get()
+        self.assertEqual(self.client.get("/reports/status/").json(), {str(quote.report.pk): "QUOTE"})
+        quote.report.status = "FAILED"
+        quote.report.save(update_fields=["status"])
+        self.assertEqual(self.client.get("/reports/status/").json(), {})
+        self.assertContains(self.client.get("/reports/"), "Échec de génération")
+        self.assertIn("Tifnit", quote.message)
+        self.assertIn("2025-12-31", quote.message)
+        self.assertNotIn("Matières en suspension", quote.message)
+        self.workspace.cancelled = True
+        self.workspace.expires_on = self.today - timedelta(days=1)
+        self.workspace.save()
+        self.assertRedirects(self.client.post(url, {**data, "zone": "new", "latitude": 30.2,
+                                                   "longitude": -9.85, "size": 15}), "/reports/")
+        self.assertEqual(PilotEnquiry.objects.count(), 2)
 
     def test_profile_preferences(self):
         self.assertContains(self.client.get("/settings/"), 'href="/settings/" aria-current="page"')
@@ -82,7 +195,7 @@ class DashboardTests(TestCase):
             page = self.client.get("/dashboard/")
             self.assertContains(page, "Available report")
             self.assertContains(page, "En préparation")
-            self.assertContains(page, "/contact/?service=report")
+            self.assertContains(page, "/reports/new/")
             self.assertNotContains(page, "Imsouane")
             url = f"/reports/{ready.pk}/download/"
             preview = f"/reports/{ready.pk}/preview/"

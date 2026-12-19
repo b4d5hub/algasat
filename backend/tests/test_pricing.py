@@ -22,7 +22,7 @@ class PricingTests(TestCase):
         self.assertContains(page, "Abonnements de surveillance")
         self.assertContains(page, 'scope="row"', count=6)
         self.assertContains(page, "<details>", count=6)
-        self.assertContains(page, 'href="/contact/?service=report"')
+        self.assertContains(page, 'href="/reports/new/"')
         self.assertContains(page, 'Sur devis')
         for plan in PLANS.values():
             self.assertContains(page, f"{plan.price:,}".replace(",", "\u202f"))
@@ -35,6 +35,12 @@ class PricingTests(TestCase):
     def test_report_quote(self):
         page = self.client.get("/contact/", {"service": "report"})
         self.assertIn("Rapport de site", page.context["form"].initial["message"])
+
+    def test_report_order_requires_login_and_keeps_destination(self):
+        response = self.client.get("/reports/new/")
+        self.assertRedirects(response, "/login/?next=/reports/new/", fetch_redirect_response=False)
+        login_page = self.client.get(response.url)
+        self.assertContains(login_page, 'href="/signup/?next=/reports/new/"')
 
     @override_settings(PAYMENT_MODE="disabled")
     def test_arabic_unconfirmed_prices(self):

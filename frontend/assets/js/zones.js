@@ -29,10 +29,10 @@
     manager.classList.toggle('cards', button.dataset.layout === 'grid');
     layouts.forEach(tab => tab.setAttribute('aria-pressed', String(tab === button)));
   });
-  manager.querySelectorAll('[data-options],[data-demo]').forEach(button => {
+  manager.querySelectorAll('[data-options]').forEach(button => {
     button.onclick = event => {
       event.preventDefault();
-      document.getElementById(button.dataset.options || 'demo-edit').showModal();
+      document.getElementById(button.dataset.options).showModal();
     };
   });
   const alerts = document.querySelector('#alerts');

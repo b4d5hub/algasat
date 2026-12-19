@@ -1,0 +1,76 @@
+{% extends "dashboard.html" %}
+{% load static ui %}
+{% block title %}{% t 'order.title' %} · AlgaSat{% endblock %}
+{% block head %}{{ block.super }}
+{% include 'parts/map_head.html' %}
+<link rel="stylesheet" href="{% static 'css/report-order.css' %}">
+{% endblock %}
+{% block content %}
+<div class="desk report-order">
+  <h1>{% t 'order.title' %}</h1>
+  <p>{% t 'order.intro' %}</p>
+  {% if form.errors %}<div class="notice error" role="alert">{{ form.non_field_errors }}{% for field in form %}{{ field.errors }}{% endfor %}</div>{% endif %}
+  <form method="post" data-pending>
+    {% csrf_token %}
+    <div class="order-column">
+      <section class="order-area">
+        <h2><label for="id_zone">{% include 'parts/icon.html' with icon='pin' %}{% t 'order.area' %}</label></h2>
+        <div class="order-selector">{{ form.zone }}<button type="button" id="new-area">{% include 'parts/icon.html' with icon='plus' %}{% t 'order.new' %}</button></div>
+        <div class="order-map">
+          <div id="quote-map" data-tiles="{{ map_data.satellite }}" dir="ltr"></div>
+          <button type="button" id="expand-area" aria-label="{% t 'order.expand' %}" aria-pressed="false">{% include 'parts/icon.html' with icon='expand' %}</button>
+        </div>
+        <div class="order-location"><span id="area-name"></span><bdi id="dimensions"></bdi></div>
+        <div id="custom-area" hidden>
+          <p>{% t 'order.pick' %}</p>
+          <div><label>Latitude{{ form.latitude }}</label><label>Longitude{{ form.longitude }}</label><label>{% t 'order.size' %}{{ form.size }}</label></div>
+        </div>
+      </section>
+      <section>
+        <h2><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M7 2v5m10-5v5M3 10h18"/></svg>{% t 'order.period' %}</h2>
+        <div class="order-periods">
+          <button type="button" data-months="6">{% t 'order.six' %}</button>
+          <button type="button" data-months="12">{% t 'order.year' %}</button>
+          <button type="button" data-months="36">{% t 'order.three' %}</button>
+          <button type="button" data-months="0">{% t 'order.custom' %}</button>
+        </div>
+        <div class="order-dates"><label>{% t 'order.from' %}{{ form.start }}</label><label>{% t 'order.to' %}{{ form.end }}</label></div>
+      </section>
+    </div>
+    <div class="order-column">
+      <section>
+        <h2>{% include 'parts/icon.html' with icon='layers' %}{% t 'order.layers' %}</h2>
+        <div class="order-layers">
+          {% for layer in form.layers %}
+          <label>{{ layer.tag }}
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              {% if forloop.first %}<path d="M5 19C0 7 12 4 22 2c-1 12-6 22-17 17ZM2 22 15 10"/>
+              {% elif forloop.last %}<circle cx="12" cy="4" r="2"/><circle cx="8" cy="12" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="4" cy="20" r="2"/><circle cx="12" cy="20" r="2"/><circle cx="20" cy="20" r="2"/>
+              {% else %}<path d="M9 13V5a3 3 0 0 1 6 0v8a5 5 0 1 1-6 0ZM12 9v9"/><circle cx="12" cy="17" r="1"/>{% endif %}
+            </svg>{{ layer.choice_label }}
+          </label>
+          {% endfor %}
+        </div>
+      </section>
+      <section class="order-summary">
+        <h2>{% include 'parts/icon.html' with icon='report' %}{% t 'order.summary' %}</h2>
+        <dl aria-live="polite">
+          <div><dt>{% t 'co.zone' %}</dt><dd id="chosen-zone"></dd></div>
+          <div><dt>{% t 'order.range' %}</dt><dd id="chosen-period"></dd></div>
+          <div><dt>{% t 'order.layers' %}</dt><dd id="chosen-count"></dd></div>
+          <div><dt>{% t 'order.format' %}</dt><dd>PDF</dd></div>
+          <div><dt>{% t 'order.price' %}</dt><dd>{% t 'order.quote' %}</dd></div>
+        </dl>
+        <p>{% t 'order.once' %}</p>
+        <button class="btn">{% t 'price.request' %}{% include 'parts/icon.html' with icon='arrow' %}</button>
+        <a href="{{ reports_url }}">{% t 'action.cancel' %}</a>
+      </section>
+    </div>
+  </form>
+</div>
+{{ form.locations|json_script:"order-locations" }}
+{% endblock %}
+{% block scripts %}{{ block.super }}
+<script defer src="{% static 'vendor/leaflet.js' %}"></script>
+<script defer src="{% static 'js/report-order.js' %}"></script>
+{% endblock %}

@@ -3,18 +3,19 @@
 {% block title %}{% t 'dash.reports' %} · AlgaSat{% endblock %}
 {% block head %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/reports.css' %}">{% endblock %}
 {% block content %}
-<div class="desk library">
+<div class="desk library" data-status-url="{% url 'report_status' %}">
   <div class="dash-heading">
     <div>
       <h1>{% t 'dash.reports' %}</h1>
       <p>{% t 'library.intro' %}</p>
     </div>
-    <a class="btn" href="{% url 'contact' %}?service=report">{% include 'parts/icon.html' with icon='plus' %}{% t 'co.ask' %}</a>
+    <a class="btn" href="{{ order_url }}">{% include 'parts/icon.html' with icon='plus' %}{% t 'co.ask' %}</a>
   </div>
   <div class="states" role="group" aria-label="{% t 'library.status' %}">
     <button data-state="all" aria-pressed="true">{% t 'library.all' %} <b>{{ reports|length }}</b></button>
     <button data-state="ready" aria-pressed="false">{% t 'library.ready' %} <b>{{ available }}</b></button>
-    <button data-state="pending" aria-pressed="false">{% t 'dash.progress' %} <b>{{ pending }}</b></button>
+    <button data-state="pending" aria-pressed="false">{% t 'order.waiting' %} <b>{{ pending }}</b></button>
+    {% if failed %}<button data-state="failed" aria-pressed="false">{% t 'order.failed' %} <b>{{ failed }}</b></button>{% endif %}
   </div>
   <div class="filters">
     <label>{% include 'parts/icon.html' with icon='search' %}
@@ -46,7 +47,8 @@
       </tr></thead>
       <tbody>
         {% for report in reports %}
-        <tr data-status="{% if report.pdf %}ready{% else %}pending{% endif %}" data-period="{{ report.period }}">
+        <tr data-status="{% if report.pdf %}ready{% elif report.failed %}failed{% else %}pending{% endif %}" data-period="{{ report.period }}"
+            {% if report.job_status and not report.failed and not report.pdf %}data-job="{{ report.pk }}" data-phase="{{ report.job_status }}"{% endif %}>
           <th scope="row"><div>
             {% if demo %}<span class="thumbnail tile-{{ report.tile }}" aria-hidden="true"></span>
             {% elif report.thumbnail %}<img class="thumbnail" src="{% url 'report_thumbnail' report.pk %}" alt="" loading="lazy">
@@ -62,9 +64,13 @@
               <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12Q12 -3 23 12Q12 27 1 12Z"/><circle cx="12" cy="12" r="4"/></svg>
             </a>
             <a download aria-label="{% t 'dash.download' %} · {{ report.site }}" href="{% if demo %}{% static report.pdf %}{% else %}{% url 'download_report' report.pk %}{% endif %}">{% include 'parts/icon.html' with icon='download' %}</a>
+            {% if report.csv %}<a download aria-label="{% t 'order.csv' %} · {{ report.site }}" href="{% url 'report_csv' report.pk %}">CSV</a>{% endif %}
           </div></td>
+          {% elif report.failed %}
+          <td><span class="pending">{% t 'order.failed' %}</span></td>
+          <td><a href="{% url 'contact' %}">{% t 'nav.contact' %}</a></td>
           {% else %}
-          <td><span class="pending">{% t 'dash.progress' %}</span></td>
+          <td><span class="pending">{% t report.label|default:'dash.progress' %}</span></td>
           <td><div class="file-actions"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l5 3"/></svg></div></td>
           {% endif %}
         </tr>
@@ -79,4 +85,4 @@
   </div>
 </div>
 {% endblock %}
-{% block scripts %}{{ block.super }}<script defer src="{% static 'js/reports.js' %}"></script>{% endblock %}
+{% block scripts %}{{ block.super }}<script defer src="{% static 'js/reports.js' %}?v=jobs"></script>{% endblock %}

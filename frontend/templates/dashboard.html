@@ -3,14 +3,14 @@
 {% block title %}{% t 'dash.title' %} · AlgaSat{% endblock %}
 {% block body_class %}dashboard{% endblock %}
 {% block head %}
-  {% if items and not prefs and not library and not timeline %}{% include 'parts/map_head.html' %}{% endif %}
+  {% if adding or items and not prefs and not library and not timeline %}{% include 'parts/map_head.html' %}{% endif %}
   <link rel="stylesheet" href="{% static 'css/dashboard.css' %}?v=zones1">
 {% endblock %}
 {% block header %}
 <aside class="rail" id="rail"{% if demo %} data-demo{% endif %}>
   <a class="dash-brand" href="{% url 'home' %}"><img src="{% static 'img/seaweed.svg' %}" width="43" height="43" alt="">AlgaSat</a>
   <nav aria-label="{% t 'nav.main' %}">
-    <a href="{{ dashboard_url }}"{% if not library and not manage and not timeline and not archive and not alerts and not prefs %} aria-current="page"{% endif %}>{% include 'parts/icon.html' with icon='grid' %}{% t 'dash.title' %}</a>
+    <a href="{{ dashboard_url }}"{% if not library and not manage and not timeline and not archive and not alerts and not prefs and not checkout %} aria-current="page"{% endif %}>{% include 'parts/icon.html' with icon='grid' %}{% t 'dash.title' %}</a>
     <a href="{{ reports_url }}"{% if library %} aria-current="page"{% endif %}>{% include 'parts/icon.html' with icon='report' %}{% t 'dash.reports' %}</a>
     <a href="{{ zones_url }}"{% if manage %} aria-current="page"{% endif %}>{% include 'parts/icon.html' with icon='pin' %}{% t 'nav.dashboard' %}</a>
     {% if items %}
@@ -68,8 +68,8 @@
       <p>{% if demo %}{% t 'dash.demo' %} · {{ latest|date:"j b Y" }} {% if lang == 'fr' %}à{% endif %} 09:30{% elif latest %}{% t 'dash.latest' %} {{ latest|date:"j F Y" }}{% else %}{% t 'dash.intro' %}{% endif %}</p>
     </div>
     <div class="dash-actions">
-      <a class="btn outline" href="{% url 'contact' %}?service=report">{% include 'parts/icon.html' with icon='report' %}{% t 'co.report' %}</a>
-      <a class="btn" href="{% if not items %}{% url 'setup' %}{% elif items|length < active_plan.zones %}{% url 'zone_add' %}{% else %}{% url 'pricing' %}{% endif %}">{% include 'parts/icon.html' with icon='plus' %}{% t 'co.monitor' %}</a>
+      <a class="btn outline" href="{{ order_url }}">{% include 'parts/icon.html' with icon='report' %}{% t 'co.report' %}</a>
+      <a class="btn" href="{% if not items %}{% url 'setup' %}{% elif items|length < active_plan.zones %}{{ add_zone_url }}{% else %}{% url 'pricing' %}{% endif %}">{% include 'parts/icon.html' with icon='plus' %}{% t 'co.monitor' %}</a>
     </div>
   </div>
   {% if items %}
@@ -87,7 +87,7 @@
               {% if item.last %}<small><bdi class="measure">{{ item.last.chlorophyll|decimal }} mg/m³</bdi>{% if item.age %} · {% t 'zone.age' days=item.age %}{% endif %}</small>{% endif %}
             </span>
           </button>
-          <a href="{% if demo %}#history{% else %}{% url 'zone' item.zone.pk %}{% endif %}" aria-label="{{ item.zone.name }}" {% if demo %}data-pick="{{ forloop.counter0 }}"{% endif %}><i></i></a>
+          <a href="{% if demo %}{% url 'zone_demo' item.zone.pk %}{% else %}{% url 'zone' item.zone.pk %}{% endif %}" aria-label="{{ item.zone.name }}"><i></i></a>
         </li>
         {% endfor %}
       </ol>
@@ -107,7 +107,7 @@
       {% if reports %}<a class="all-reports" href="{{ reports_url }}">{% t 'dash.all' %} {% include 'parts/icon.html' with icon='arrow' %}</a>{% endif %}
     </header>
     {% include 'parts/site_reports.html' with entries=reports|slice:":3" %}
-    <a class="btn outline" href="{% url 'contact' %}?service=report">{% include 'parts/icon.html' with icon='plus' %}{% t 'co.ask' %}</a>
+    <a class="btn outline" href="{{ order_url }}">{% include 'parts/icon.html' with icon='plus' %}{% t 'co.ask' %}</a>
   </section>
   {% if items and active_plan.history %}
   <section class="panel history" id="history">
@@ -133,7 +133,7 @@
 {% endblock %}
 {% block footer %}{% endblock %}
 {% block scripts %}
-{% if items and not prefs and not library and not timeline %}<script defer src="{% static 'vendor/leaflet.js' %}"></script>{% endif %}
+{% if adding or items and not prefs and not library and not timeline %}<script defer src="{% static 'vendor/leaflet.js' %}"></script>{% endif %}
 {% if items and not prefs and not library and not archive and not alerts and active_plan.history and not manage %}
 <script defer src="{% static 'vendor/chart.js' %}"></script>
 <script defer src="{% static 'js/reading-chart.js' %}"></script>

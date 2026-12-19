@@ -1,0 +1,133 @@
+{% extends "dashboard.html" %}
+{% load static ui l10n %}
+{% block title %}{% if editing %}{% t 'zone.edit' %} · {{ editing.name }}{% else %}{% t 'zone.add' %}{% endif %} · AlgaSat{% endblock %}
+{% block head %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/zone-add.css' %}?v=edit">{% endblock %}
+{% block content %}
+<div class="desk zone-add{% if editing %} zone-edit{% endif %}">
+  {% if editing %}
+  <header>
+    <a href="{{ return_url }}">{% include 'parts/icon.html' with icon='back' %}{% t 'edit.back' name=editing.name %}</a>
+    <h1>{% t 'zone.edit' %}</h1>
+    <p>{% t 'edit.intro' name=editing.name %}</p>
+  </header>
+  {% else %}
+  <header><h1>{% t 'zone.add' %}</h1><p>{% t 'add.intro' %}</p></header>
+  {% endif %}
+  {% if full %}
+    <section class="surface stack"><p>{% t "dash.limit" %}</p><a href="{% url 'pricing' %}" class="btn">{% t "nav.pricing" %}</a></section>
+  {% elif not editing %}
+  <ol class="zone-steps" aria-label="{% t 'add.steps' %}">
+    <li aria-current="step"><b>1</b><span>{% t 'add.step_location' %}</span></li>
+    <i></i><li><b>2</b><span>{% t 'add.step_setup' %}</span></li>
+  </ol>
+  <div class="zone-editor zone-create">
+    <section class="zone-location">
+      <h2>{% t 'add.location_title' %}</h2>
+      <p class="zone-location-intro">{% t 'add.location_intro' %}</p>
+      <form class="zone-search" action="{% url 'place_search' %}" data-empty="{% t 'add.empty' %}" data-error="{% t 'add.error' %}">
+        <button aria-label="{% t 'explorer.find' %}">{% include 'parts/icon.html' with icon='search' %}</button>
+        <input type="search" name="q" required minlength="3" maxlength="180" autocomplete="off" aria-label="{% t 'explorer.search' %}" placeholder="{% t 'add.search_placeholder' %}"{% if not form.is_bound %} value="{{ place }}"{% endif %}>
+        <button type="reset" aria-label="{% t 'explorer.clear' %}">{% include 'parts/icon.html' with icon='close' %}</button>
+        <div class="zone-results" aria-live="polite" hidden></div>
+      </form>
+      <div class="zone-canvas">
+        <div id="zone-map" dir="ltr" data-tiles="{{ map_data.satellite }}"></div>
+        <button class="zone-fit" type="button" aria-label="{% t 'map.fit' %}">{% include 'parts/icon.html' with icon='locate' %}</button>
+        <button type="button" aria-label="{% t 'order.expand' %}" aria-pressed="false">{% include 'parts/icon.html' with icon='expand' %}</button>
+      </div>
+      <p><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 10v8M12 6v2"/></svg>{% t 'add.hint' %}</p>
+    </section>
+    <form class="zone-details zone-create-form" method="post" data-pending>
+      {% csrf_token %}
+      <section class="zone-settings">
+        <h2>{% t 'add.settings_title' %}</h2>
+        {% include 'parts/errors.html' %}
+        {% if suggestion %}
+          <div class="notice"><bdi>{{ suggestion.0|unlocalize }}, {{ suggestion.1|unlocalize }}</bdi>
+            <button class="btn" name="suggestion" value="{{ suggestion.0|unlocalize }};{{ suggestion.1|unlocalize }}">{% t 'zone.suggestion' %}</button>
+          </div>
+        {% endif %}
+        {% include 'parts/field.html' with field=form.name label='zone.name' %}
+        <div class="zone-dimension">
+          <label for="id_size">{% t 'add.dimensions' %}</label>
+          {{ form.size }}
+          <small id="size-limit">{% t 'add.maximum' maximum=active_plan.maximum %}</small>
+          {{ form.size.errors }}
+        </div>
+        <div class="zone-summary">
+          <div class="zone-summary-heading">{% include 'parts/icon.html' with icon='pin' %}<strong>{% t 'add.center' %}</strong></div>
+          <div class="zone-coordinates">
+            {% include 'parts/field.html' with field=form.latitude label='zone.latitude' %}
+            {% include 'parts/field.html' with field=form.longitude label='zone.longitude' %}
+          </div>
+          <div class="zone-surface">{% include 'parts/icon.html' with icon='layers' %}<span>{% t 'add.area' %}</span><output for="id_size" dir="ltr"></output></div>
+        </div>
+        <div class="zone-alert-group">
+          <h3>{% t 'add.alerts_title' %}</h3>
+          <label class="zone-notify">{% include 'parts/icon.html' with icon='bell' %}<span><strong>{% t 'add.alerts' %}</strong><small>{% t 'add.alerts_detail' %}</small></span>
+            <input type="hidden" name="alerts_enabled" value="off">
+            <input type="checkbox" role="switch" name="alerts_enabled" value="on"{% if alerts_enabled %} checked{% endif %}>
+          </label>
+        </div>
+      </section>
+      <div class="zone-actions">
+        <p>{% t 'add.later' %}</p>
+        <div><a class="zone-cancel" href="{{ return_url|default:zones_url }}">{% t 'action.cancel' %}</a>
+          <button type="submit" class="btn">{% include 'parts/icon.html' with icon='plus' %}{% t 'add.submit' %}</button></div>
+      </div>
+    </form>
+  </div>
+  {% else %}
+  <div class="zone-editor">
+    <section class="zone-location">
+      <h2>{% include "parts/icon.html" with icon="pin" %}{% t 'add.location' %}</h2>
+      <form class="zone-search" action="{% url 'place_search' %}" data-empty="{% t 'add.empty' %}" data-error="{% t 'add.error' %}">
+        <button aria-label="{% t 'explorer.find' %}">{% include 'parts/icon.html' with icon='search' %}</button>
+        <input type="search" name="q" required minlength="3" maxlength="180" autocomplete="off" aria-label="{% t 'explorer.search' %}" placeholder="{% t 'explorer.search' %}"{% if not form.is_bound %} value="{{ place }}"{% endif %}>
+        <button type="reset" aria-label="{% t 'explorer.clear' %}">{% include 'parts/icon.html' with icon='close' %}</button>
+        <div class="zone-results" aria-live="polite" hidden></div>
+      </form>
+      <div class="zone-canvas">
+        <div id="zone-map" dir="ltr" data-tiles="{{ map_data.satellite }}"></div>
+        <button type="button" aria-label="{% t 'order.expand' %}" aria-pressed="false">{% include 'parts/icon.html' with icon='expand' %}</button>
+      </div>
+      <p><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 10v8M12 6v2"/></svg>{% t 'add.hint' %}</p>
+    </section>
+    <form class="zone-details" method="post" data-pending>
+      {% csrf_token %}
+      <h2><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1 4h4m5 0h13M1 12h13m5 0h4M1 20h6m5 0h11"/><circle cx="7.5" cy="4" r="2.5"/><circle cx="16.5" cy="12" r="2.5"/><circle cx="9.5" cy="20" r="2.5"/></svg>{% t 'add.details' %}</h2>
+      {% include 'parts/errors.html' %}
+      {% if suggestion %}
+        <div class="notice"><bdi>{{ suggestion.0|unlocalize }}, {{ suggestion.1|unlocalize }}</bdi>
+          <button class="btn" name="suggestion" value="{{ suggestion.0|unlocalize }};{{ suggestion.1|unlocalize }}">{% t 'zone.suggestion' %}</button>
+        </div>
+      {% endif %}
+      {% include 'parts/field.html' with field=form.name label='zone.name' %}
+      <div class="zone-coordinates">
+        {% include 'parts/field.html' with field=form.latitude label='zone.latitude' %}
+        {% include 'parts/field.html' with field=form.longitude label='zone.longitude' %}
+      </div>
+      <div class="zone-dimension">
+        <label for="id_size">{% t 'add.dimensions' %}<output for="id_size" dir="ltr">{{ form.size.value }} × {{ form.size.value }} km</output></label>
+        {{ form.size }}
+        <div id="size-limit"><bdi>{{ minimum }} km</bdi><bdi>{{ active_plan.maximum }} km</bdi></div>
+        {{ form.size.errors }}
+      </div>
+      <div class="zone-surface">{% include 'parts/icon.html' with icon='layers' %}{% t 'add.area' %}<output for="id_size" dir="ltr"></output></div>
+      <label class="zone-notify">{% include 'parts/icon.html' with icon='bell' %}{% t 'add.alerts' %}
+        <input type="hidden" name="alerts_enabled" value="off">
+        <input type="checkbox" role="switch" name="alerts_enabled" value="on"{% if alerts_enabled %} checked{% endif %}>
+      </label>
+      {% if editing %}
+      <p class="zone-reset"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 10v8M12 6v2"/></svg>{% t 'edit.info' %}</p>
+      <button type="submit" class="btn">{% include 'parts/icon.html' with icon='check' %}{% t 'prefs.save' %}</button>
+      {% else %}
+      <button type="submit" class="btn">{% include 'parts/icon.html' with icon='plus' %}{% t 'add.submit' %}</button>
+      {% endif %}
+      <a href="{{ return_url|default:zones_url }}">{% t 'action.cancel' %}</a>
+    </form>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}
+{% block scripts %}{{ block.super }}{% if not full %}<script defer src="{% static 'js/zone-add.js' %}?v=edit"></script>{% endif %}{% endblock %}

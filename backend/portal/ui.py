@@ -449,6 +449,19 @@ auth.hide|Masquer le mot de passe|إخفاء كلمة المرور
 auth.invalid|Vérifiez votre adresse e-mail et votre mot de passe.|تحقّقوا من البريد الإلكتروني وكلمة المرور.
 auth.duplicate|Cette adresse est déjà utilisée.|هذا البريد الإلكتروني مستخدم بالفعل.
 billing.title|Récapitulatif de l’abonnement|ملخص الاشتراك
+billing.subtitle|Choisissez votre formule de surveillance.|اختر خطة المراقبة المناسبة لك.
+billing.your_offer|Votre offre|خطتك
+billing.monthly|Facturation mensuelle|فوترة شهرية
+billing.change_plan|Changer d’offre|تغيير الخطة
+billing.help_title|Besoin d’aide ?|هل تحتاج للمساعدة؟
+billing.help_text|Notre équipe est là pour vous accompagner.|فريقنا هنا لمساعدتك.
+billing.payment_title|Finaliser mon abonnement|إتمام الاشتراك
+billing.cardholder|Nom sur la carte|الاسم على البطاقة
+billing.email|E-mail de facturation|بريد الفواتير الإلكتروني
+billing.address|Adresse de facturation (facultatif)|عنوان الفواتير (اختياري)
+billing.secure|Paiement sécurisé · Vos données sont protégées|دفع آمن · بياناتك محمية
+billing.confirm|Confirmer et payer|تأكيد ودفع
+billing.manage_note|Vous pourrez gérer votre abonnement depuis Paramètres.|يمكنك إدارة اشتراكك من الإعدادات.
 billing.simulated|Paiement simulé. Aucun débit.|دفع تجريبي. لن يُخصم أي مبلغ.
 billing.plan|Abonnement|الاشتراك
 billing.card|Carte de test|بطاقة اختبار
@@ -545,6 +558,40 @@ feed.mark|Marquer comme lue|وضع علامة مقروء
 feed.read|Lue|مقروءة
 feed.empty|Aucune alerte pour cette sélection.|لا توجد تنبيهات لهذا الاختيار.
 dash.alerts|Alertes|التنبيهات
+order.limit|La période ne peut pas dépasser 15 ans.|لا يمكن أن تتجاوز الفترة 15 سنة.
+order.requested|Devis demandé|تم طلب عرض السعر
+order.failed|Échec de génération|تعذّر إنشاء التقرير
+order.waiting|En attente|قيد الانتظار
+order.csv|Télécharger le CSV|تحميل ملف CSV
+alerts.phone|Numéro WhatsApp avec indicatif pays|رقم واتساب مع رمز الدولة
+alerts.number|Saisissez un numéro WhatsApp avec indicatif pays.|أدخل رقم واتساب مع رمز الدولة.
+order.title|Commander un rapport|طلب تقرير
+order.intro|Choisissez une zone et une période pour obtenir votre rapport personnalisé.|اختر منطقة وفترة للحصول على تقريرك المخصص.
+order.area|Zone à analyser|منطقة التحليل
+order.new|Nouvelle zone|منطقة جديدة
+order.pick|Cliquez sur la carte pour positionner votre zone.|انقر على الخريطة لتحديد موقع منطقتك.
+order.size|Côté (km)|طول الضلع (كم)
+order.period|Période d’analyse|فترة التحليل
+order.six|6 mois|6 أشهر
+order.year|1 an|سنة واحدة
+order.three|3 ans|3 سنوات
+order.custom|Personnalisée|مخصصة
+order.from|Du|من
+order.to|Au|إلى
+order.layers|Indicateurs|المؤشرات
+order.chl|Chlorophylle-a|الكلوروفيل أ
+order.sst|Température de surface|درجة حرارة السطح
+order.spm|Matières en suspension|المواد العالقة
+order.summary|Récapitulatif|الملخص
+order.range|Période|الفترة
+order.format|Format|الصيغة
+order.price|Tarif|السعر
+order.quote|Sur devis|حسب الطلب
+order.once|Paiement unique, sans abonnement.|دفعة واحدة، دون اشتراك.
+order.dates|Choisissez une période passée, avec la date de début avant la date de fin.|اختر فترة ماضية يبدأ تاريخها قبل تاريخ الانتهاء.
+order.sent|Demande de devis enregistrée. Notre équipe vous répondra par e-mail.|تم تسجيل طلب عرض السعر. سيرد فريقنا عبر البريد الإلكتروني.
+order.simulated|Simulation terminée. Aucune demande envoyée.|انتهت المحاكاة. لم يتم إرسال أي طلب.
+order.expand|Agrandir ou réduire la carte|تكبير أو تصغير الخريطة
 dash.settings|Paramètres|الإعدادات
 prefs.intro|Gérez votre compte et vos préférences de surveillance.|أدر حسابك وتفضيلات المراقبة.
 prefs.profile|Mon profil|ملفي الشخصي
@@ -596,7 +643,38 @@ advice.priority|Organisez un prélèvement en priorité.|نظّموا أخذ ع�
 advice.nodata|Consultez la date et le statut de la dernière observation exploitable.|راجعوا تاريخ آخر رصد صالح للاستخدام وحالته.
 advice.pending|Le statut sera disponible après le calcul de la référence saisonnière.|ستتوفر الحالة بعد حساب المرجع الموسمي.
 advice.insufficient|Cette position dispose de trop peu d’observations pour établir une référence saisonnière.|تتوفر أرصاد قليلة في هذا الموقع لا تكفي لإعداد المرجع الموسمي.
+add.intro|Choisissez un site à surveiller et définissez son périmètre.|اختر موقعاً لمراقبته وحدد نطاقه.
+add.location|Localisation|الموقع
+add.details|Détails de la zone|تفاصيل المنطقة
+add.steps|Étapes d’ajout d’une zone|خطوات إضافة منطقة
+add.step_location|Localiser la zone|تحديد موقع المنطقة
+add.step_setup|Configurer le suivi|إعداد المتابعة
+add.location_title|Où se trouve votre zone ?|أين تقع منطقتك؟
+add.location_intro|Recherchez un lieu ou sélectionnez son centre sur la carte.|ابحث عن مكان أو حدّد مركزه على الخريطة.
+add.search_placeholder|Rechercher une ville, un site ou des coordonnées GPS|ابحث عن مدينة أو موقع أو إحداثيات GPS
+add.settings_title|Paramètres de la zone|إعدادات المنطقة
+add.maximum|Maximum de votre offre : {maximum} × {maximum} km|الحد الأقصى في خطتك: {maximum} × {maximum} كم
+add.center|Centre de la zone|مركز المنطقة
+add.alerts_title|Recevoir les alertes|تلقي التنبيهات
+add.alerts_detail|Vous serez averti en cas de changement inhabituel.|ستتلقى تنبيهاً عند حدوث تغيير غير معتاد.
+add.later|Vous pourrez modifier ces paramètres plus tard.|يمكنك تعديل هذه الإعدادات لاحقاً.
+add.dimensions|Dimensions|الأبعاد
+add.area|Surface surveillée|المساحة المراقبة
+add.alerts|Alertes de surveillance|تنبيهات المراقبة
+add.submit|Ajouter cette zone|إضافة هذه المنطقة
+add.hint|Déplacez le repère pour ajuster le centre de la zone.|حرّك العلامة لضبط مركز المنطقة.
+add.simulated|Simulation terminée. Aucune zone enregistrée.|اكتملت المحاكاة. لم يتم حفظ أي منطقة.
+add.empty|Aucun lieu trouvé.|لم يتم العثور على أي مكان.
+add.error|Recherche indisponible. Utilisez la carte ou les coordonnées.|البحث غير متاح. استخدم الخريطة أو الإحداثيات.
 zone.add|Ajouter une zone|إضافة منطقة
+detail.unavailable|Couche indisponible pour cette date.|الطبقة غير متاحة لهذا التاريخ.
+detail.events|Proliférations potentielles|ازدهار محتمل للطحالب
+detail.latest|Dernière observation|آخر رصد
+detail.trend|Évolution de la chlorophylle-a|تطور الكلوروفيل أ
+detail.coords|Coordonnées|الإحداثيات
+edit.back|Retour à {name}|العودة إلى {name}
+edit.intro|Ajustez les paramètres de surveillance de {name}.|اضبط إعدادات مراقبة {name}.
+edit.info|Modifier la position ou la taille relance le calcul de la référence saisonnière.|تغيير الموقع أو الحجم يعيد حساب المرجع الموسمي.
 zone.edit|Modifier la zone|تعديل المنطقة
 zone.name|Nom de la zone|اسم المنطقة
 zone.latitude|Latitude|خط العرض

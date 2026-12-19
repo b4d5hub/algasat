@@ -23,7 +23,7 @@
     <select id="id_size" dir="ltr">
       {% for size in sizes %}<option value="{{ size }}"{% if size == '10' %} selected{% endif %}>{{ size }} × {{ size }} km</option>{% endfor %}
     </select>
-    <a class="btn" id="prepare-zone" href="{% url 'contact' %}" data-url="{% url 'contact' %}">{% t 'co.next' %}{% include 'parts/icon.html' with icon='arrow' %}</a>
+    <a class="btn" id="prepare-zone" href="{% url 'report_order' %}" data-report="{% url 'report_order' %}" data-url="{% url 'contact' %}">{% t 'co.next' %}{% include 'parts/icon.html' with icon='arrow' %}</a>
   </aside>
 </div>
 {{ map_data|json_script:'map-data' }}

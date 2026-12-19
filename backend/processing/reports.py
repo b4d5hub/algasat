@@ -127,6 +127,7 @@ def write_csv(results):
 
 
 def write_pdf(path, report, results):
+    from xml.sax.saxutils import escape
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
@@ -137,7 +138,7 @@ def write_pdf(path, report, results):
     from reportlab.platypus import Image, Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
 
     styles = getSampleStyleSheet()
-    story = [Paragraph(f"AlgaSat — Rapport de site : {report.name}", styles["Title"]),
+    story = [Paragraph(f"AlgaSat — Rapport de site : {escape(report.name)}", styles["Title"]),
              Paragraph(f"Période : {report.period_start} → {report.period_end}", styles["Normal"]),
              Paragraph(DISCLAIMER, styles["Italic"]), Spacer(1, 0.4 * cm)]
     if any(d["synthetic"] for r in results.values() for d in r["days"]):

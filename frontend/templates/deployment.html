@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}{% if lang == 'ar' %}النشر الميداني · AlgaSat{% else %}Farm monitoring deployment · AlgaSat{% endif %}{% endblock %}
+{% block head %}<style>
+.deploy { padding-block: clamp(38px,7vw,88px); }
+.deploy-hero { display:grid; grid-template-columns:minmax(0,1fr) minmax(260px,.72fr); gap:40px; align-items:center; margin-bottom:36px; }
+.deploy-hero h1 { max-width:16ch; font-size:clamp(38px,5vw,62px); line-height:1.08; }
+.deploy-hero p { max-width:58ch; color:var(--muted); margin-top:16px; }
+.deploy-art { min-height:230px; border-radius:28px; background:linear-gradient(145deg,#dce7e3,#eef0e9 60%,#c9f26a); display:grid; place-items:center; overflow:hidden; }
+.deploy-art img { width:100%; height:260px; object-fit:cover; mix-blend-mode:multiply; }
+.deploy-form { max-width:900px; }
+.deploy-form fieldset { border:0; padding:0; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:20px; }
+.deploy-form legend { font-size:1.2rem; font-weight:800; margin-bottom:18px; }
+.deploy-form label { display:grid; gap:8px; font-weight:700; }
+.deploy-form input,.deploy-form select,.deploy-form textarea { width:100%; min-height:48px; padding:10px 12px; border:1px solid var(--line); border-radius:var(--radius-input); background:#fff; }
+.deploy-note { margin-top:18px; color:var(--muted); max-width:70ch; }
+@media(max-width:700px){.deploy-hero{grid-template-columns:1fr;gap:22px}.deploy-art{min-height:170px}.deploy-art img{height:190px}.deploy-form fieldset{grid-template-columns:1fr}}
+</style>{% endblock %}
+{% block content %}<div class="wrap deploy">
+<section class="deploy-hero"><div><p class="hint">{% if lang == 'ar' %}المراقبة الميدانية{% else %}Field monitoring{% endif %}</p>
+<h1>{% if lang == 'ar' %}اختاروا طريقة مراقبة تناسب مزرعتكم{% else %}Monitoring designed for your farm{% endif %}</h1>
+<p>{% if lang == 'ar' %}تحتاج الكاميرات والطائرات المسيّرة إلى تركيب وتخطيط ميداني. شاركونا تفاصيل الموقع وأهدافكم لنقترح إعداداً مناسباً ونوضح ما يمكن قياسه فعلياً.{% else %}Fixed cameras and drones need a physical setup and a plan for the site. Tell us about your farm and monitoring goals; we’ll use that to scope a practical deployment and explain what the imagery can measure.{% endif %}</p></div>
+<div class="deploy-art"><img src="{% load static %}{% static 'img/shellfish/shellfish-monitoring.webp' %}" alt="{% if lang == 'ar' %}مراقبة مزرعة للمحار{% else %}Shellfish farm monitoring{% endif %}"></div></section>
+<form class="surface stack deploy-form" method="get" action="{% url 'contact' %}">
+<input type="hidden" name="service" value="deployment">
+<fieldset><legend>{% if lang == 'ar' %}تفاصيل المزرعة{% else %}Farm and monitoring details{% endif %}</legend>
+<label>{% if lang == 'ar' %}الموقع أو الإحداثيات{% else %}Farm location or coordinates{% endif %}<input name="location" autocomplete="street-address" placeholder="{% if lang == 'ar' %}مثال: الداخلة أو 23.7, -15.9{% else %}e.g. Dakhla or 23.7, -15.9{% endif %}"></label>
+<label>{% if lang == 'ar' %}المساحة التقريبية{% else %}Approximate farm area{% endif %}<input name="area" placeholder="{% if lang == 'ar' %}مثال: 12 هكتار{% else %}e.g. 12 hectares{% endif %}"></label>
+<label>{% if lang == 'ar' %}ما الذي تريدون مراقبته؟{% else %}What do you want to monitor?{% endif %}<select name="goal"><option value="">{% if lang == 'ar' %}اختاروا هدفاً{% else %}Select a goal{% endif %}</option><option>{% if lang == 'ar' %}حالة المعدات والبنية{% else %}Gear and infrastructure condition{% endif %}</option><option>{% if lang == 'ar' %}تغير المساحة أو الغطاء{% else %}Bed or surface change{% endif %}</option><option>{% if lang == 'ar' %}العدّ والكثافة{% else %}Counts or density{% endif %}</option><option>{% if lang == 'ar' %}متابعة عامة للموقع{% else %}General site monitoring{% endif %}</option></select></label>
+<label>{% if lang == 'ar' %}طريقة التصوير المفضلة{% else %}Preferred imaging approach{% endif %}<select name="method"><option value="">{% if lang == 'ar' %}نحتاج إلى توصية{% else %}Recommend an approach{% endif %}</option><option>{% if lang == 'ar' %}كاميرات ثابتة{% else %}Fixed cameras{% endif %}</option><option>{% if lang == 'ar' %}مسح بالطائرة المسيّرة{% else %}Drone surveys{% endif %}</option><option>{% if lang == 'ar' %}مزيج من الاثنين{% else %}Combination{% endif %}</option></select></label>
+<label>{% if lang == 'ar' %}وتيرة المتابعة المطلوبة{% else %}Desired monitoring frequency{% endif %}<select name="frequency"><option value="">{% if lang == 'ar' %}اختاروا وتيرة{% else %}Choose a frequency{% endif %}</option><option>{% if lang == 'ar' %}يومية{% else %}Daily{% endif %}</option><option>{% if lang == 'ar' %}أسبوعية{% else %}Weekly{% endif %}</option><option>{% if lang == 'ar' %}شهرية{% else %}Monthly{% endif %}</option><option>{% if lang == 'ar' %}حسب الموسم{% else %}Seasonal{% endif %}</option></select></label>
+<label>{% if lang == 'ar' %}المعدات الموجودة حالياً{% else %}Existing equipment or infrastructure{% endif %}<textarea name="infrastructure" rows="3" placeholder="{% if lang == 'ar' %}كاميرات، كهرباء، اتصال، عوامات...{% else %}Cameras, power, connectivity, buoys…{% endif %}"></textarea></label>
+</fieldset><p class="deploy-note">{% if lang == 'ar' %}الصور وحدها لا تضمن تقدير أعداد المحار أو جودته. سنراجع الرؤية والعمق والمد والجزر والظروف الميدانية، وقد نوصي بقياسات تحقق ميدانية.{% else %}Images alone cannot guarantee shellfish counts or quality estimates. Visibility, depth, tides, and site conditions matter; field measurements may be needed to validate results.{% endif %}</p>
+<button class="btn" type="submit">{% if lang == 'ar' %}أكملوا طلب النشر{% else %}Continue deployment inquiry{% endif %}</button></form></div>{% endblock %}

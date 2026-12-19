@@ -55,8 +55,8 @@ class LoginSerializer(serializers.Serializer):
 
 class AccountSerializer(serializers.ModelSerializer):
     email = serializers.EmailField(source="user.email", read_only=True)
-    name = serializers.CharField(source="user.first_name", read_only=True)
-    channels = serializers.ListField(child=serializers.ChoiceField(choices=["email", "whatsapp"]), allow_empty=False)
+    name = serializers.CharField(source="user.get_full_name", read_only=True)
+    channels = serializers.ListField(child=serializers.ChoiceField(choices=["email", "whatsapp", "telegram"]), allow_empty=False)
     whatsapp_number = serializers.RegexField(r"^\+[1-9]\d{7,14}$", allow_blank=True, required=False)
     plan = serializers.SerializerMethodField()
     plan_expires_on = serializers.DateField(source="expires_on", read_only=True)

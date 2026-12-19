@@ -9,6 +9,7 @@ urlpatterns = [
     path("", v.home, name="home"),
     path("api/places/", place_search, name="place_search"),
     path("contact/", v.contact, name="contact"),
+    path("deployment/", v.deployment, name="deployment"),
     path("terms/", v.pilot_info, {"page": "terms"}, name="terms"),
     path("privacy/", v.pilot_info, {"page": "privacy"}, name="privacy"),
     path("pricing/", v.pricing, name="pricing"),
@@ -23,9 +24,14 @@ urlpatterns = [
     path("bulletins/", v.dashboard, {"archive": True}, name="bulletins"),
     path("history/", v.dashboard, {"timeline": True}, name="history"),
     path("reports/", v.reports, name="reports"),
+    path("reports/status/", v.report_status, name="report_status"),
+    path("reports/new/", v.report_order, name="report_order"),
     path("reports/<int:pk>/thumbnail/", v.report_thumbnail, name="report_thumbnail"),
     path("reports/<int:pk>/preview/", v.download_report, {"preview": True}, name="preview_report"),
     path("reports/<int:pk>/download/", v.download_report, name="download_report"),
+    path("reports/<uuid:pk>/preview/", v.generated_report, {"preview": True}, name="preview_report"),
+    path("reports/<uuid:pk>/download/", v.generated_report, name="download_report"),
+    path("reports/<uuid:pk>/csv/", v.generated_report, {"csv_file": True}, name="report_csv"),
     path("setup/", v.setup, name="setup"),
     path("zones/", v.dashboard, {"manage": True}, name="zones"),
     path("zones/<int:pk>/alerts/", v.zone_alerts, name="zone_alerts"),
@@ -46,6 +52,10 @@ urlpatterns = [
 ]
 
 if settings.DEBUG:
+    urlpatterns.append(path("zones/demo/<int:pk>/edit/", v.edit_zone_demo, name="zone_edit_demo"))
+    urlpatterns.append(path("zones/demo/<int:pk>/", v.zone_detail_demo, name="zone_demo"))
+    urlpatterns.append(path("zones/new/demo/", v.add_zone_demo, name="zone_add_demo"))
+    urlpatterns.append(path("reports/new/demo/", v.report_order_demo, name="report_order_demo"))
     urlpatterns.append(path("settings/demo/", v.settings_demo, name="settings_demo"))
     urlpatterns.append(path("alerts/demo/", v.dashboard_demo, {"alerts": True}, name="alerts_demo"))
     urlpatterns.append(path("bulletins/demo/", v.dashboard_demo, {"archive": True}, name="bulletins_demo"))
