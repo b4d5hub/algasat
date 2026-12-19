@@ -1,4 +1,8 @@
 Django>=5.2,<5.3
+fpdf2>=2.9,<3
+tzdata
+uharfbuzz>=0.40,<1
+brotli>=1.1,<2
 # REST API for the frontend
 djangorestframework>=3.15,<4
 drf-spectacular>=0.28,<1

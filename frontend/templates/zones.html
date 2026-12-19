@@ -1,0 +1,88 @@
+{% extends "dashboard.html" %}
+{% load static ui %}
+{% block title %}{% t 'nav.dashboard' %} · AlgaSat{% endblock %}
+{% block head %}
+  {{ block.super }}
+  <link rel="stylesheet" href="{% static 'css/reports.css' %}">
+  <link rel="stylesheet" href="{% static 'css/zones.css' %}">
+{% endblock %}
+{% block content %}
+<div class="desk zone-manager">
+  <div class="dash-heading">
+    <div><h1>{% t 'nav.dashboard' %}</h1><p>{% t 'zones.intro' %}</p></div>
+    <a class="btn" {% if demo %}data-demo{% endif %} href="{% if items|length >= active_plan.zones %}{% url 'pricing' %}{% else %}{% url 'zone_add' %}{% endif %}">{% include 'parts/icon.html' with icon='plus' %}{% t 'zone.add' %}</a>
+  </div>
+  {% if items %}
+  {% include "parts/dashboard_map.html" %}
+  {{ map_data|json_script:"dashboard-data" }}
+  <div class="filters">
+    <label>{% include 'parts/icon.html' with icon='search' %}<input type="search" placeholder="{% t 'zones.search' %}" aria-label="{% t 'zones.search' %}"></label>
+    <label>
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M2 3h20l-8 10v6l-4 2v-8z"/></svg>
+      <select aria-label="{% t 'zones.state' %}">
+        <option value="">{% t 'zones.all' %}</option>
+        {% for key,label in statuses %}<option value="{{ key }}">{% t label %}</option>{% endfor %}
+      </select><i></i>
+    </label>
+    <div class="layouts">
+      <button data-layout="list" aria-label="{% t 'zones.list' %}" aria-pressed="true">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 5h.1M3 12h.1M3 19h.1M9 5h12M9 12h12M9 19h12"/></svg>
+      </button>
+      <button data-layout="grid" aria-label="{% t 'zones.grid' %}" aria-pressed="false">{% include 'parts/icon.html' with icon='grid' %}</button>
+    </div>
+  </div>
+  {% csrf_token %}
+  <p role="alert" id="save-error" hidden>{% t 'zones.failed' %}</p>
+  <div class="records">
+    <table aria-label="{% t 'nav.dashboard' %}">
+      <thead><tr>
+        <th scope="col">{% t 'co.zone' %}</th>
+        <th scope="col">{% t 'zones.dimensions' %}</th>
+        <th scope="col">{% t 'zones.state' %}</th>
+        <th scope="col">{% t 'dash.alerts' %}</th>
+        <th scope="col">{% t 'library.actions' %}</th>
+      </tr></thead>
+      <tbody>
+        {% for item in items %}
+        {% with zone=item.zone %}
+        <tr class="signal-{{ item.status }}" data-status="{{ item.status }}">
+          <th scope="row"><div><b class="number">{{ forloop.counter }}</b><bdi>{{ zone.name }}</bdi></div></th>
+          <td data-label="{% t 'zones.dimensions' %}"><bdi>{{ zone.size }} × {{ zone.size }} km</bdi></td>
+          <td><span class="signal">{% if item.status == 'priority' %}{% t 'dash.priority' %}{% else %}{% with key='status.'|add:item.status %}{% t key %}{% endwith %}{% endif %}</span></td>
+          <td><button role="switch" aria-label="{% t 'dash.alerts' %} · {{ zone.name }}" aria-checked="{{ zone.alerts_enabled|yesno:'true,false' }}" data-url="{% if demo %}{% url 'demo_alerts' zone.pk %}{% else %}{% url 'zone_alerts' zone.pk %}{% endif %}"></button></td>
+          <td><div class="file-actions">
+            <button data-zone="{{ item.index }}" aria-label="{% t 'zones.locate' %} · {{ zone.name }}">{% include 'parts/icon.html' with icon='locate' %}</button>
+            <a aria-label="{% t 'zone.edit' %} · {{ zone.name }}" {% if demo %}data-demo href="{% url 'login' %}"{% else %}href="{% url 'zone_edit' zone.pk %}"{% endif %}>{% include 'parts/icon.html' with icon='edit' %}</a>
+            <button aria-label="{% t 'library.actions' %} · {{ zone.name }}" data-options="options-{{ zone.pk }}">•••</button>
+          </div>
+          <dialog id="options-{{ zone.pk }}">
+            <form method="dialog"><button aria-label="{% t 'action.close' %}">×</button></form>
+            <h2>{{ zone.name }}</h2>
+            <a href="{% if demo %}{{ dashboard_url }}#zone-{{ item.index }}{% else %}{% url 'zone' zone.pk %}{% endif %}">{% t 'action.show' %} · {{ zone.name }}</a>
+            <a href="{% url 'contact' %}?service=report&amp;lat={{ zone.latitude|stringformat:'f' }}&amp;lon={{ zone.longitude|stringformat:'f' }}&amp;size={{ zone.size }}">{% t 'co.ask' %}</a>
+            {% if not demo %}<a href="{% url 'zone' zone.pk %}#delete-zone">{% t 'zone.delete' %}</a>{% endif %}
+          </dialog></td>
+        </tr>
+        {% endwith %}
+        {% endfor %}
+      </tbody>
+    </table>
+    <p id="no-zones" hidden>{% t 'zones.none' %}</p>
+  </div>
+  <div class="library-meta">
+    <output data-single="{% t 'zones.one' %}" data-plural="{% t 'zones.count' %}"></output>
+    {% if demo %}<span>{% t 'dash.demo' %}</span>{% endif %}
+  </div>
+  {% if demo %}
+  <dialog id="demo-edit">
+    <form method="dialog"><button aria-label="{% t 'action.close' %}">×</button></form>
+    <h2>{% t 'dash.demo' %}</h2><p>{% t 'zones.demo' %}</p>
+    <a class="btn" href="{% url 'login' %}?next={{ zones_url }}">{% t 'nav.login' %}</a>
+  </dialog>
+  {% endif %}
+  {% else %}
+  <section class="panel empty-desk"><h2>{% t 'dash.empty' %}</h2><p>{% t 'dash.empty_detail' %}</p></section>
+  {% endif %}
+</div>
+{% endblock %}
+{% block scripts %}{{ block.super }}{% if items %}<script defer src="{% static 'js/zones.js' %}"></script>{% endif %}{% endblock %}

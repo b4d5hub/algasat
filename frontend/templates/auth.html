@@ -1,28 +1,47 @@
-{% extends "base.html" %}
+{% extends "marketing.html" %}
 {% load static ui %}
 {% block title %}{% if creating %}{% t "nav.signup" %}{% else %}{% t "nav.login" %}{% endif %} · AlgaSat{% endblock %}
+{% block head %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/auth.css' %}">{% endblock %}
 {% block content %}
-<div class="wrap workspace auth-layout">
-  <div class="auth-art" aria-hidden="true"><img src="{% if creating %}{% static 'img/realistic/11-satellite.webp' %}{% else %}{% static 'img/realistic/02-monitoring-desk.webp' %}{% endif %}" alt="" width="1536" height="1024" decoding="async"></div>
-  <div class="auth-content">
-  <header class="page-header">
-    <h1>{% if creating %}{% t "nav.signup" %}{% else %}{% t "nav.login" %}{% endif %}</h1>
-    <p>{% if creating %}{% t "auth.signup_intro" %}{% else %}{% t "auth.login_intro" %}{% endif %}</p>
-  </header>
-  <form class="surface stack" method="post" data-pending>
-    {% csrf_token %}{% include "parts/errors.html" %}
-    {% if creating %}
-      {% include "parts/field.html" with field=form.name label="auth.name" %}
-      {% include "parts/field.html" with field=form.organisation label="auth.organisation" %}
-    {% endif %}
-    {% include "parts/field.html" with field=form.email label="auth.email" %}
-    {% include "parts/field.html" with field=form.password label="auth.password" password=True %}
-    <button class="btn" type="submit">{% if creating %}{% t "nav.signup" %}{% else %}{% t "nav.login" %}{% endif %}</button>
-  </form>
-  <p class="auth-switch">
-    {% if creating %}{% t "auth.existing" %} <a href="{% url 'login' %}{% if destination %}?next={{ destination|urlencode }}{% endif %}">{% t "nav.login" %}</a>
-    {% else %}{% t "auth.new" %} <a href="{% url 'signup' %}{% if destination %}?next={{ destination|urlencode }}{% endif %}">{% t "nav.signup" %}</a>{% endif %}
-  </p>
-</div>
+<div class="access {% if creating %}registration{% endif %}">
+  <div class="access-coast">
+    <svg viewBox="0 0 104 104" aria-hidden="true">
+      <rect x="2" y="2" width="100" height="100" fill="none" stroke="currentColor"/>
+      <path d="M2 18V2h16M86 2h16v16M2 86v16h16M86 102h16V86" stroke="currentColor" stroke-width="4" fill="none"/>
+      <circle cx="52" cy="52" r="5" fill="white"/>
+    </svg>
+    <p>{% t 'home.coast' %}</p>
+    <strong>{% t 'auth.zones' %}<br>{% t 'auth.nearby' %}</strong>
   </div>
+  <div class="access-panel">
+    {% url 'login' as login_path %}
+    {% url 'signup' as signup_path %}
+    {% with next_path=destination|urlencode %}
+    <nav class="access-tabs" aria-label="{% t 'nav.login' %}">
+      <a href="{{ login_path }}{% if destination %}?next={{ next_path }}{% endif %}" {% if not creating %}aria-current="page"{% endif %}>{% t 'nav.login' %}</a>
+      <a href="{{ signup_path }}{% if destination %}?next={{ next_path }}{% endif %}" {% if creating %}aria-current="page"{% endif %}>{% t 'auth.register' %}</a>
+    </nav>
+    <h1>{% if creating %}{% t 'nav.signup' %}{% else %}{% t 'auth.welcome' %}{% endif %}</h1>
+    {% if not creating %}<p>{% t "auth.login_intro" %}</p>{% endif %}
+    <form method="post" data-pending>
+      {% csrf_token %}
+      {% include "parts/errors.html" %}
+      {% if creating %}
+        {% include "parts/field.html" with field=form.name label="auth.name" symbol="person" %}
+        {% include "parts/field.html" with field=form.organisation label="auth.organisation" symbol="office" %}
+      {% endif %}
+      {% include "parts/field.html" with field=form.email label="auth.email" symbol="mail" %}
+      {% include "parts/field.html" with field=form.password label="auth.password" symbol="lock" password=True %}
+      <button class="btn" type="submit">
+        {% if creating %}{% t "auth.create" %}{% else %}{% t "auth.signin" %}{% endif %}
+        {% include 'parts/icon.html' with icon='arrow' %}
+      </button>
+    </form>
+    <p class="access-switch">
+      {% if creating %}{% t 'auth.existing' %} <a href="{{ login_path }}{% if destination %}?next={{ next_path }}{% endif %}">{% t 'auth.signin' %}</a>
+      {% else %}{% t 'auth.new' %} <a href="{{ signup_path }}{% if destination %}?next={{ next_path }}{% endif %}">{% t 'nav.signup' %}</a>{% endif %}
+    </p>
+    {% endwith %}
+  </div>
+</div>
 {% endblock %}

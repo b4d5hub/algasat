@@ -9,34 +9,35 @@
   <link rel="icon" type="image/svg+xml" href="{% static 'img/logo.svg' %}">
   <link rel="stylesheet" href="{% static 'css/base.css' %}?v=20261207-design">
   {% block head %}{% endblock %}
-  <script defer src="{% static 'js/ui.js' %}"></script>
+  <script defer src="{% static 'js/ui.js' %}?v=20261218"></script>
 </head>
 <body class="{% block body_class %}{% endblock %}">
   <a class="skip" href="#main">{% t "nav.skip" %}</a>
+  {% block header %}
   <header class="top">
     <div class="wrap top-grid">
-      <a class="brand" href="{% url 'home' %}"><img src="{% static 'img/logo.svg' %}" width="36" height="36" alt=""><bdi>AlgaSat</bdi></a>
+      <a class="brand" href="{% url 'home' %}"><img src="{% block brand_icon %}{% static 'img/logo.svg' %}{% endblock %}" width="36" height="36" alt=""><bdi>AlgaSat</bdi></a>
       <nav class="main-nav" aria-label="{% t 'nav.main' %}">
-        {% if request.resolver_match.url_name == 'home' %}
-        <a href="#features">{% t "home.features_short" %}</a>
-        <a href="#pilot">{% t "saas.pilot" %}</a>
-        {% endif %}
+        {% if not user.is_authenticated %}<a href="{% url 'home' %}"{% if request.resolver_match.url_name == 'home' %} aria-current="page"{% endif %}>{% t "site.home" %}</a>{% endif %}
         {% if active_plan %}<a href="{% url 'dashboard' %}" {% if request.resolver_match.url_name == 'dashboard' %}aria-current="page"{% endif %}>{% t "nav.dashboard" %}</a>{% endif %}
         {% if not active_plan %}<a href="{% url 'pricing' %}" {% if request.resolver_match.url_name == 'pricing' %}aria-current="page"{% endif %}>{% t "nav.pricing" %}</a>{% endif %}
         {% if user.is_authenticated %}
           <a href="{% url 'account' %}" {% if request.resolver_match.url_name == 'account' %}aria-current="page"{% endif %}>{% t "nav.account" %}</a>
           <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button type="submit">{% t "nav.logout" %}</button></form>
-        {% else %}<a href="{% url 'login' %}" {% if request.resolver_match.url_name == 'login' %}aria-current="page"{% endif %}>{% t "nav.login" %}</a>{% endif %}
+        {% endif %}
       </nav>
       <div class="top-actions">
         <form method="post" action="{% url 'language' %}">
           {% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
-          <button class="btn quiet language" type="submit" name="language" lang="{% if lang == 'fr' %}ar{% else %}fr{% endif %}" value="{% if lang == 'fr' %}ar{% else %}fr{% endif %}">{% t "nav.language" %}</button>
+          <button class="btn quiet language" type="submit" name="language" lang="{% if lang == 'fr' %}ar{% else %}fr{% endif %}" value="{% if lang == 'fr' %}ar{% else %}fr{% endif %}">{% include 'parts/icon.html' with icon='globe' %}{% t "nav.language" %}</button>
         </form>
-        {% if not user.is_authenticated %}<a class="btn" href="{% url 'contact' %}">{% t "saas.join" %}</a>{% endif %}
+        {% if not user.is_authenticated %}
+          <a class="btn" href="{% url 'login' %}{% if destination %}?next={{ destination|urlencode }}{% endif %}"{% if request.resolver_match.url_name == 'login' %} aria-current="page"{% endif %}>{% t "nav.login" %}{% include 'parts/icon.html' with icon='arrow' %}</a>
+        {% endif %}
       </div>
     </div>
   </header>
+  {% endblock %}
   <main id="main" tabindex="-1">
     {% if messages %}<div class="wrap notices" aria-live="polite">{% for message in messages %}<p class="notice {{ message.tags }}">{{ message }}</p>{% endfor %}</div>{% endif %}
     {% block content %}{% endblock %}

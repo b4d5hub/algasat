@@ -1,8 +1,16 @@
 {% load ui %}
 <div class="field">
   <label for="{{ field.id_for_label }}">{% t label %}</label>
+  {% if symbol %}<div class="access-input">{% include 'parts/icon.html' with icon=symbol %}{% endif %}
+  {{ field }}
   {% if password %}
-  <div class="password-field">{{ field }}<button class="btn quiet" type="button" data-password aria-controls="{{ field.id_for_label }}" data-show="{% t 'action.show' %}" data-hide="{% t 'action.hide' %}" hidden>{% t "action.show" %}</button></div>
-  {% else %}{{ field }}{% endif %}
+    <button type="button" data-password aria-controls="{{ field.id_for_label }}" aria-label="{% t 'auth.show' %}" data-show="{% t 'auth.show' %}" data-hide="{% t 'auth.hide' %}" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6">
+        <path d="M1 12Q12 -3 23 12Q12 27 1 12Z"/><circle cx="12" cy="12" r="3.4"/>
+        <path class="slash" d="M3 3L21 21"/>
+      </svg>
+    </button>
+  {% endif %}
+  {% if symbol %}</div>{% endif %}
   {% if field.errors %}<ul id="{{ field.auto_id }}_error" class="field-errors">{% for error in field.errors %}<li>{{ error }}</li>{% endfor %}</ul>{% endif %}
 </div>

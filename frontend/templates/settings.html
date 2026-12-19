@@ -1,0 +1,73 @@
+{% extends "dashboard.html" %}
+{% load static ui %}
+{% block title %}{% t 'dash.settings' %} · AlgaSat{% endblock %}
+{% block head %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/settings.css' %}">{% endblock %}
+{% block content %}
+{% with tab=prefs.tab form=prefs.form %}
+<div class="desk settings">
+  <header><h1>{% t 'dash.settings' %}</h1><p>{% t 'prefs.intro' %}</p></header>
+  <nav aria-label="{% t 'dash.settings' %}">
+    <a href="{{ settings_url }}"{% if tab == 'profile' %} aria-current="page"{% endif %}>{% include 'parts/icon.html' with icon='person' %}{% t 'prefs.profile' %}</a>
+    <a href="?tab=notifications"{% if tab == 'notifications' %} aria-current="page"{% endif %}>{% include 'parts/icon.html' with icon='bell' %}{% t 'prefs.notifications' %}</a>
+    <a href="?tab=subscription"{% if tab == 'subscription' %} aria-current="page"{% endif %}>{% include 'parts/icon.html' with icon='card' %}{% t 'prefs.subscription' %}</a>
+    <a href="?tab=security"{% if tab == 'security' %} aria-current="page"{% endif %}><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M12 2 3 5v6q0 7 9 11 9-4 9-11V5Z"/><path d="m8 11 3 3 5-5"/></svg>{% t 'prefs.security' %}</a>
+  </nav>
+  {% if tab == 'profile' %}
+  <form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    <section>
+      <h2>{% t 'prefs.personal' %}</h2>
+      <div class="identity">
+        <div class="portrait">
+          <b>{% if avatar %}<img src="data:image/jpeg;base64,{{ avatar }}" alt="">{% else %}{{ initials }}{% endif %}</b>
+          <label class="btn secondary">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" aria-hidden="true"><path d="M2 6h5l2-3h6l2 3h5v14H2Z"/><circle cx="12" cy="13" r="4"/></svg>
+            {% t 'prefs.photo' %}{{ form.photo }}
+          </label>
+          {{ form.photo.errors }}
+        </div>
+        <div class="profile-fields">
+          {% include "parts/field.html" with field=form.first_name label="prefs.first" %}
+          {% include "parts/field.html" with field=form.last_name label="prefs.last" %}
+          {% include "parts/field.html" with field=form.email label="prefs.email" %}
+          {% include "parts/field.html" with field=form.organisation label="prefs.org" %}
+        </div>
+      </div>
+    </section>
+    <section>
+      <h2>{% t 'prefs.options' %}</h2>
+      <div class="profile-fields choices">
+        {% include "parts/field.html" with field=form.language label="prefs.lang" %}
+        {% include "parts/field.html" with field=form.timezone label="prefs.time" %}
+        {% include "parts/field.html" with field=form.region label="prefs.region" %}
+      </div>
+    </section>
+    <div class="save-row">
+      <a class="btn secondary" href="{{ settings_url }}">{% t 'action.cancel' %}</a>
+      <button class="btn">{% t 'prefs.save' %}</button>
+    </div>
+  </form>
+  {% elif tab == 'notifications' %}
+    {% include "parts/channels.html" with channel_form=form %}
+    {% if not demo %}<a class="btn secondary" href="{% url 'account' %}#channels">{% t 'account.preferences' %}</a>{% endif %}
+  {% elif tab == 'subscription' %}
+    <section class="stack">
+      <h2>{% t 'billing.plan' %} · {{ active_plan.name }}</h2>
+      {% if not demo %}<p>{% t 'billing.renews' %} · {{ workspace.expires_on|date:"j F Y" }}</p>{% endif %}
+      <a class="btn" href="{% url 'pricing' %}">{% t 'account.change' %}</a>
+      {% if not demo %}<a href="{% url 'account' %}#subscription">{% t 'billing.cancel' %}</a>{% endif %}
+    </section>
+  {% else %}
+    <section class="stack">
+      <h2>{% t 'prefs.security' %}</h2>
+      {% if demo %}<a class="btn" href="{% url 'login' %}">{% t 'nav.login' %}</a>
+      {% else %}<form class="stack" method="post">{% csrf_token %}
+        {% for field in form %}<div class="field">{{ field.label_tag }}{{ field }}{{ field.errors }}{{ field.help_text }}</div>{% endfor %}
+        <button class="btn">{% t 'prefs.save' %}</button>
+      </form>{% endif %}
+    </section>
+  {% endif %}
+</div>
+{% endwith %}
+{% endblock %}
+{% block scripts %}{{ block.super }}<script defer src="{% static 'js/settings.js' %}"></script>{% endblock %}

@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% load static ui %}
+{% block body_class %}marketing{% endblock %}
+{% block brand_icon %}{% static 'img/seaweed.svg' %}{% endblock %}
+{% block head %}<link rel="stylesheet" href="{% static 'css/home.css' %}?v=coast1">{% endblock %}
+{% block footer %}
+<footer class="end">
+  <div class="shore">
+    <a class="emblem" href="{% url 'home' %}">
+      <svg viewBox="0 0 160 146" aria-hidden="true">
+        <path d="M80 144Q80 120 76 86T84 12M77 90Q49 78 44 39M78 113Q104 97 121 46M78 125Q43 121 21 69M79 129Q87 102 110 101T144 88M66 119L16 107" fill="none" stroke="currentColor" stroke-width="13"/>
+        <g fill="#c3fa37"><circle cx="84" cy="12" r="11"/><circle cx="44" cy="39" r="11"/><circle cx="121" cy="46" r="11"/><circle cx="21" cy="69" r="11"/><circle cx="144" cy="88" r="11"/><circle cx="16" cy="107" r="11"/></g>
+      </svg>AlgaSat
+    </a>
+    <div class="shore-links">
+      <div>
+        <strong>{% t 'co.solutions' %}</strong>
+        <a href="{% url 'home' %}?service=report#explore" data-service="report">{% t 'co.report' %}</a>
+        <a href="{% url 'home' %}?service=monitor#explore" data-service="monitor">{% t 'co.monitor' %}</a>
+        <a href="{% url 'home' %}#report">{% t 'co.site' %}</a>
+      </div>
+      <div>
+        <strong>{% t 'co.sectors' %}</strong>
+        <a href="{% url 'home' %}#sector-1">{% t 'co.farms' %}</a>
+        <a href="{% url 'home' %}#sector-2">{% t 'sector.2' %}</a>
+        <a href="{% url 'home' %}#sector-3">{% t 'co.studies' %}</a>
+      </div>
+      <div>
+        <strong>{% t 'co.platform' %}</strong>
+        <a href="{% url 'home' %}">{% t 'site.home' %}</a>
+        <a href="{% url 'pricing' %}">{% t 'nav.pricing' %}</a>
+        <a href="{% url 'login' %}">{% t 'nav.login' %}</a>
+        <a href="{% url 'contact' %}">{% t 'nav.contact' %}</a>
+      </div>
+      <div>
+        <strong>{% t 'co.info' %}</strong>
+        <a href="{% url 'privacy' %}">{% t 'saas.privacy' %}</a>
+        <a href="{% url 'terms' %}">{% if lang == 'ar' %}شروط الاستخدام{% else %}Conditions d’utilisation{% endif %}</a>
+      </div>
+    </div>
+    <div class="shore-base">
+      <div class="motto">
+        <p>{% t 'co.past' %}<br>{% t 'co.now' %}<br><span>{% t 'co.future' %}</span></p>
+        <a href="{% url 'home' %}#explore" class="btn">{% t 'co.map' %}{% include 'parts/icon.html' with icon='arrow' %}</a>
+      </div>
+      <div class="credits"><bdi>© {% now 'Y' %} AlgaSat</bdi><span>{% t 'footer.decision' %}</span></div>
+    </div>
+  </div>
+</footer>
+{% endblock %}

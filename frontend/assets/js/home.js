@@ -1,24 +1,40 @@
 (() => {
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  document.querySelectorAll('.faq-list details').forEach(details => {
-    const summary=details.querySelector('summary'), body=details.querySelector('p');
-    let animation;
-    summary.addEventListener('click',e=>{
-      if(reduce || !body.animate)return;
-      e.preventDefault();animation?.cancel();
-      if(!details.open){details.open=true;animation=body.animate([{opacity:0,transform:'translateY(-5px)'},{opacity:1,transform:'none'}],{duration:180,easing:'ease-out'});}
-      else {animation=body.animate([{opacity:1},{opacity:0}],{duration:150});animation.onfinish=()=>{details.open=false;};}
-    });
+  const rail = document.querySelector('.rail');
+  const cards = [...rail.children];
+  const dots = [...document.querySelectorAll('.dots button')];
+  const [back, forward] = document.querySelectorAll('.rail-head button');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  let current = 0;
+
+  // Trailing copies let the last sector align with the start of the track.
+  cards.slice(0, 3).forEach(card => {
+    const copy = card.cloneNode(true);
+    copy.removeAttribute('id');
+    copy.setAttribute('aria-hidden', 'true');
+    rail.append(copy);
   });
-  document.querySelectorAll('.product-feature figure a').forEach(link=>{
-    link.addEventListener('click',e=>{
-      if(e.ctrlKey||e.metaKey||e.shiftKey)return;
-      e.preventDefault();const dialog=document.createElement('dialog');dialog.className='product-lightbox';
-      const close=document.createElement('button');close.type='button';close.className='lightbox-close';close.textContent='×';close.setAttribute('aria-label',document.documentElement.lang==='ar'?'إغلاق':'Fermer');
-      const img=document.createElement('img');img.src=link.href;img.alt=link.querySelector('img').alt;
-      dialog.append(close,img);document.body.append(dialog);dialog.showModal();
-      const dismiss=()=>dialog.close();close.onclick=dismiss;dialog.onclick=ev=>{if(ev.target===dialog)dismiss();};
-      dialog.addEventListener('close',()=>{dialog.remove();link.focus();});
-    });
+  const stride = () => cards[1].getBoundingClientRect().left - cards[0].getBoundingClientRect().left;
+  function show(index, animate = true) {
+    current = (index + cards.length) % cards.length;
+    rail.scrollTo({left: stride() * current, behavior: animate && !reduce.matches ? 'smooth' : 'instant'});
+    mark(current);
+  }
+  function mark(index) {
+    dots.forEach((dot,i) => dot.setAttribute('aria-current',String(i === index)));
+  }
+  rail.addEventListener('scroll', () => {
+    const index = Math.round(rail.scrollLeft / stride());
+    current = Math.min(index, cards.length - 1);
+    mark(current);
   });
+  back.onclick = () => show(current - 1);
+  forward.onclick = () => show(current + 1);
+  dots.forEach((dot,i) => dot.onclick = () => show(i));
+  function fromHash() {
+    const index = cards.findIndex(card => '#' + card.id === location.hash);
+    if (index >= 0) show(index, false);
+  }
+  window.addEventListener('hashchange', fromHash);
+  mark(0);
+  fromHash();
 })();

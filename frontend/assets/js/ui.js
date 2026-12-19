@@ -5,7 +5,7 @@ document.querySelectorAll("[data-password]").forEach(button => {
   button.addEventListener("click", () => {
     const visible = input.type === "password";
     input.type = visible ? "text" : "password";
-    button.textContent = visible ? button.dataset.hide : button.dataset.show;
+    button.setAttribute("aria-label", visible ? button.dataset.hide : button.dataset.show);
   });
 });
 

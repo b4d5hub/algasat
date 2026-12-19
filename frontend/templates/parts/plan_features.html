@@ -1,0 +1,10 @@
+{% load ui %}
+<ul>
+  <li>{% if plan.zones == 1 %}{% t 'page.zone' size=plan.maximum %}{% else %}{% t 'page.zones' count=plan.zones size=plan.maximum %}{% endif %}</li>
+  {% if plan.key == 'essentiel' %}
+  <li>{% t 'page.or' %}</li><li>{% t 'page.both' %}</li><li>{% t 'page.none' %}</li>
+  {% else %}
+  <li>{% t 'page.and' %}</li><li>{% t 'page.more' count=plan.recipients %}</li>
+  <li>{% t 'zone.history' %} {% if plan.export %}{% t 'page.csv' %}{% endif %}</li>
+  {% endif %}
+</ul>

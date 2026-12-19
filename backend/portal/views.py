@@ -1,5 +1,5 @@
 import csv
-from datetime import timedelta
+from datetime import date, timedelta
 from functools import wraps
 
 from django.conf import settings
@@ -8,8 +8,9 @@ from django.contrib.admin.views.decorators import staff_member_required
 from django.contrib.auth import authenticate, get_user_model, login, logout
 from django.contrib.auth.decorators import login_required
 from django.core import signing
+from django.core.paginator import Paginator
 from django.db import IntegrityError, transaction
-from django.http import Http404, HttpResponse, JsonResponse
+from django.http import FileResponse, Http404, HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
@@ -25,7 +26,7 @@ from alerts.channels.email import OPT_OUT_SALT
 from alerts.notify import send_test
 from accounts.forms import ChannelForm, LoginForm, RecipientForm, SignupForm
 from monitor.forms import ZoneForm
-from .models import Payment, PipelineRun, Recipient, Workspace, Zone
+from .models import Payment, PipelineRun, Recipient, SiteReport, Workspace, Zone
 from .ui import tr
 
 User = get_user_model()
@@ -59,10 +60,10 @@ def subscribed(view):
 def home(request):
     if request.user.is_authenticated:
         return redirect("dashboard" if request.plan else "pricing")
-    from .demo import SAMPLE
     return render(request, "home.html", {
-        "plans": PLANS.values(), "sample": SAMPLE,
-        "map_data": {"bounds": zones.region()["bounds"], "satellite": settings.SATELLITE_TILE_URL, "street": settings.STREET_TILE_URL},
+        "sectors": [f"sector.{i}" for i in range(1, 8)],
+        "sizes": [f"{n / 2:g}" for n in range(16, 31)],
+        "map_data": {"satellite": settings.SATELLITE_TILE_URL},
     })
 
 
@@ -166,9 +167,174 @@ def map_data(request, items=(), editor=False):
 
 
 @subscribed
-def dashboard(request):
+def dashboard(request, manage=False, timeline=False, archive=False, alerts=False):
+    if timeline and not request.plan.history:
+        return redirect("pricing")
     items = score.summaries(request.workspace)
-    return render(request, "dashboard.html", {"items": items, "map_data": map_data(request, items)})
+    name = request.user.get_full_name() or request.user.get_username()
+    return render_dashboard(request, items, name, request.workspace.organisation,
+                            manage=manage, timeline=timeline, archive=archive, alerts=alerts)
+
+
+@subscribed
+@require_POST
+def zone_alerts(request, pk):
+    zone = get_object_or_404(Zone, pk=pk, workspace=request.workspace)
+    value = request.POST.get("enabled")
+    if value not in ("true", "false"):
+        return JsonResponse({"error": "enabled"}, status=400)
+    zone.alerts_enabled = value == "true"
+    zone.save(update_fields=["alerts_enabled"])
+    return JsonResponse({"enabled": zone.alerts_enabled})
+
+
+@require_POST
+def demo_alerts(request, pk):
+    from .demo import dashboard_items
+    if pk not in {item["zone"].pk for item in dashboard_items()}:
+        raise Http404
+    enabled = request.POST.get("enabled") == "true"
+    request.session[f"demo_alerts_{pk}"] = enabled
+    return JsonResponse({"enabled": enabled})
+
+
+@never_cache
+def dashboard_demo(request, library=False, manage=False, timeline=False, archive=False, alerts=False):
+    from .demo import dashboard_items
+    items = dashboard_items()
+    return render_dashboard(request, items, "Amine Alaoui", "Atlas Marine", demo=True,
+                            library=library, manage=manage, timeline=timeline, archive=archive, alerts=alerts)
+
+
+@login_required
+@never_cache
+def reports(request):
+    items = score.summaries(request.workspace) if request.plan else []
+    name = request.user.get_full_name() or request.user.get_username()
+    organisation = request.workspace.organisation if request.workspace else ""
+    return render_dashboard(request, items, name, organisation, library=True)
+
+
+@login_required
+@never_cache
+def report_thumbnail(request, pk):
+    report = get_object_or_404(SiteReport, pk=pk, workspace__user=request.user)
+    if not report.thumbnail:
+        raise Http404
+    try:
+        return FileResponse(report.thumbnail.open("rb"))
+    except FileNotFoundError:
+        raise Http404
+
+
+@login_required
+@never_cache
+def download_report(request, pk, preview=False):
+    report = get_object_or_404(SiteReport, pk=pk, workspace__user=request.user)
+    if not report.pdf:
+        raise Http404
+    try:
+        source = report.pdf.open("rb")
+    except FileNotFoundError:
+        raise Http404
+    return FileResponse(source, as_attachment=not preview, filename=f"AlgaSat-{pk}.pdf", content_type="application/pdf")
+
+
+@subscribed
+def settings_page(request):
+    return render_settings(request, demo=False)
+
+
+@never_cache
+def settings_demo(request):
+    return render_settings(request, demo=True)
+
+
+def render_settings(request, demo):
+    from .demo import dashboard_items
+    from .profile import settings_context
+    prefs = settings_context(request, demo)
+    if not isinstance(prefs, dict):
+        return prefs
+    items = dashboard_items() if demo else score.summaries(request.workspace)
+    name = "Amine Alaoui" if demo else request.user.get_full_name() or request.user.username
+    return render_dashboard(request, items, name, "Atlas Marine" if demo else request.workspace.organisation,
+                            demo=demo, prefs=prefs)
+
+
+def render_dashboard(request, items, name, organisation, demo=False, library=False, manage=False,
+                     timeline=False, archive=False, alerts=False, prefs=None):
+    from .demo import DEMO_REPORTS
+    reports = DEMO_REPORTS if demo else SiteReport.objects.filter(workspace__user=request.user)
+    extra = {}
+    if library:
+        reports = sorted(reports, key=lambda r: r.date, reverse=True)
+        available = sum(bool(r.pdf) for r in reports)
+        extra = {"available": available, "pending": len(reports) - available,
+                 "periods": sorted({r.period for r in reports if r.period}, reverse=True)}
+    plan = PLANS["pro"] if demo else request.plan
+    data = map_data(request, items)
+    data["satellite"] = settings.SATELLITE_TILE_URL
+    for item, location in zip(items, data["locations"]):
+        zone = item["zone"]
+        if demo:
+            zone.alerts_enabled = request.session.get(f"demo_alerts_{zone.pk}", True)
+            location["url"] = "#history"
+            location["values"] = item["values"]
+        elif plan.history and zone.baseline == "ready" and item["last"]:
+            location["series"] = reverse("series", args=[zone.pk])
+    for index, item in enumerate(items):
+        item["index"] = index
+    signals = [item for item in items if item["status"] in ("priority", "watch")]
+    flagged = [item for item in signals if item["zone"].alerts_enabled]
+    template = "zones.html" if manage else "reports.html" if library else "dashboard.html"
+    if alerts:
+        from .alert_feed import alert_context
+        template = "alerts.html"
+        extra = alert_context(request, items, demo)
+        if request.method == "POST":
+            return redirect(request.get_full_path())
+    elif archive:
+        from .bulletins import archive_context, bulletin_pdf
+        template = "bulletins.html"
+        extra = archive_context(request, items, demo)
+        if "pdf" in request.GET:
+            return bulletin_pdf(request.language, extra["selected"], demo)
+    if alerts or archive:
+        if extra["selected"] and not demo:
+            site = extra["selected"].zone
+            extra["note_geo"] = {"lat": site.latitude, "lon": site.longitude, "size": site.size,
+                                 "tiles": settings.SATELLITE_TILE_URL}
+    if timeline:
+        template = "history.html"
+        if items:
+            extra = history_context(request, items, demo)
+    profile = request.session.get("demo_profile", {}) if demo else getattr(request.workspace, "profile", {})
+    if demo and profile:
+        name = f"{profile['first_name']} {profile['last_name']}"
+        organisation = profile["organisation"]
+    return render(request, "settings.html" if prefs else template, {
+        "prefs": prefs, "avatar": profile.get("avatar"),
+        "settings_url": reverse("settings_demo" if demo else "settings"),
+        "alerts": alerts, "alerts_url": reverse("alerts_demo" if demo else "alerts"),
+        "archive": archive, "bulletins_url": reverse("bulletins_demo" if demo else "bulletins"),
+        "timeline": timeline, "history_url": reverse("history_demo" if demo else "history"),
+        "manage": manage, "zones_url": reverse("zones_demo" if demo else "zones"),
+        "statuses": [(key, "dash.priority" if key == "priority" else "status." + key)
+                     for key in score.STATUSES if any(item["status"] == key for item in items)],
+        **extra, "library": library,
+        "dashboard_url": reverse("dashboard_demo" if demo else "dashboard"),
+        "reports_url": reverse("reports_demo" if demo else "reports"),
+        "items": items, "map_data": data, "active_plan": plan, "demo": demo,
+        "client_name": name, "organisation": organisation, "reports": reports,
+        "alert_count": sum(item["status"] == "priority" for item in flagged),
+        "initials": "".join(word[0] for word in name.split()[:2]).upper(),
+        "flagged": flagged, "alert_entries": signals if manage else flagged,
+        "latest": max((item["last"].date for item in items if item["last"]), default=None),
+        "region_key": profile.get("region") or ("dash.souss" if items and all(
+            29 <= loc["lat"] <= 31.35 and -10.8 <= loc["lon"] <= -9 for loc in data["locations"]
+        ) else "dash.morocco"),
+    })
 
 
 @subscribed
@@ -252,6 +418,53 @@ def zone_detail(request, pk):
 def history(zone):
     today = timezone.localdate()
     return zone.observations.filter(revision=zone.revision, date__range=(today - timedelta(days=59), today)).order_by("date")
+
+
+def history_context(request, items, demo):
+    query = request.GET
+    selected = next((item for item in items if str(item["zone"].pk) == query.get("zone")), items[0])
+    zone = selected["zone"]
+    today = selected["last"].date if demo else timezone.localdate()
+    earliest = today - timedelta(days=59)
+    presets = (7, 30, 60)
+    try:
+        start, end = (date.fromisoformat(query.get(key, "")) for key in ("start", "end"))
+        if not earliest <= start <= end <= today:
+            raise ValueError
+    except ValueError:
+        days = next((n for n in presets if str(n) == query.get("days")), 30)
+        start, end = today - timedelta(days=days - 1), today
+
+    if demo:
+        points = [dict(p, bulletin=tr(request.language, "advice." + p["status"]))
+                  for p in selected["values"] if start <= p["date"] <= end]
+    else:
+        points = []
+        observations = history(zone) if zone.baseline == "ready" else []
+        for row in observations:
+            if not start <= row.date <= end or row.quality is None or row.quality < THRESHOLDS["minimum_quality"]:
+                continue
+            language = preferred_language(row, request.language)
+            points.append({"date": row.date, "value": row.chlorophyll, "low": row.lower, "high": row.upper,
+                           "status": row.status, "bulletin": getattr(row, f"bulletin_{language}", "")})
+    by_date = {p["date"]: p for p in points}
+    chart = []
+    for offset in range((end - start).days + 1):
+        day = start + timedelta(days=offset)
+        row = by_date.get(day, {})
+        chart.append({"date": day, **{key: row.get(key) for key in ("value", "low", "high")}})
+    entries = [p for p in reversed(points) if p["value"] is not None]
+    labels = {"priority": "dash.priority", "watch": "status.watch", "normal": "status.normal"}
+    for row in entries:
+        row["label"] = labels[row["status"]]
+    status = query.get("status") if query.get("status") in labels else ""
+    filtered = [row for row in entries if not status or row["status"] == status]
+    return {
+        "selected": zone, "earliest": earliest, "today": today, "start": start, "end": end,
+        "presets": presets, "days": len(chart) if end == today else None, "chart": chart,
+        "reading": entries[0] if entries else None, "history_labels": labels, "status": status,
+        "page": Paginator(filtered, 4).get_page(query.get("page")),
+    }
 
 
 @subscribed
@@ -413,10 +626,16 @@ def contact(request):
     from .forms import PilotEnquiryForm
     from .models import PilotEnquiry
     initial = {"organisation": "Institution"} if request.GET.get("offer") == "institution" else {}
+    service = request.GET.get("service")
+    if service == "report":
+        initial["message"] = tr(request.language, "price.request") + " — " + tr(request.language, "co.site") + "\n\n"
     try:
         lat, lon, size = (float(request.GET[k]) for k in ("lat", "lon", "size"))
-        if -85 <= lat <= 85 and -180 <= lon <= 180 and 8 <= size <= 15:
-            initial["message"] = f"Zone : {lat:.6f}, {lon:.6f}\n{size:g} × {size:g} km ({size * size:g} km²)\n\n"
+        maximum = request.plan.maximum if service == "report" and request.plan else 15
+        if -85 <= lat <= 85 and -180 <= lon <= 180 and 8 <= size <= maximum:
+            prefix = tr(request.language, f"co.{service}") + "\n" if service in ("report", "monitor") else ""
+            zone = tr(request.language, "co.zone")
+            initial["message"] = prefix + f"{zone} : {lat:.6f}, {lon:.6f}\n{size:g} × {size:g} km ({size * size:g} km²)\n\n"
     except (KeyError, ValueError):
         pass
     form = PilotEnquiryForm(request.POST if request.method == "POST" else None, initial=initial)

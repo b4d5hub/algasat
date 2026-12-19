@@ -67,6 +67,7 @@ SECURE_SSL_REDIRECT = not DEBUG and os.getenv("DJANGO_SSL_REDIRECT", "1") == "1"
 X_FRAME_OPTIONS = "DENY"
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 STATIC_URL = "/static/"
+MEDIA_ROOT = ROOT / "data" / "private"
 STATIC_ROOT = ROOT / "collected-static"
 STATICFILES_DIRS = [FRONTEND / "assets"]
 

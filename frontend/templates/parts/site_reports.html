@@ -1,0 +1,18 @@
+{% load static ui %}
+<ul class="report-list">
+  {% for report in entries %}
+  <li>
+    {% if demo %}<span class="thumbnail tile-{{ report.tile }}" aria-hidden="true"></span>{% else %}{% include 'parts/icon.html' with icon='report' %}{% endif %}
+    <div><strong dir="auto">{{ report.site }}</strong><small>{{ report.date|date:"j b Y" }}</small></div>
+    {% if report.pdf %}
+      <span class="ready">{% t 'dash.available' %}</span>
+      <a download href="{% if demo %}{% static report.pdf %}{% else %}{% url 'download_report' report.pk %}{% endif %}" aria-label="{% t 'dash.download' %} · {{ report.site }}">{% include 'parts/icon.html' with icon='download' %}</a>
+    {% else %}
+      <span class="pending">{% t 'dash.progress' %}</span>
+      <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><path d="M12 5v7l5 3"/></svg>
+    {% endif %}
+  </li>
+  {% empty %}
+  <li>{% t 'dash.no_reports' %}</li>
+  {% endfor %}
+</ul>

@@ -1,22 +1,110 @@
-{% extends "base.html" %}
+{% extends "marketing.html" %}
 {% load static ui %}
 {% block title %}{% t "nav.pricing" %} · AlgaSat{% endblock %}
+{% block head %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/pricing.css' %}?v=coast2">{% endblock %}
 {% block content %}
-<div class="wrap workspace">
-  <header class="page-header pricing-heading"><div><h1>{% t "price.title" %}</h1><p>{% t "price.intro" %}</p></div><img src="{% static 'img/realistic/12-earth-atlantic.webp' %}" alt="" width="1536" height="1024" decoding="async"></header>
-  {% if simulated %}<p class="price-note">{% t "price.indicative" %}</p>{% endif %}
-  <div class="plans">
-    {% for plan in plans %}
-    <article id="{{ plan.key }}" class="surface plan {% if plan.key == 'pro' %}featured{% endif %}">
-      <h2><bdi>{{ plan.name }}</bdi></h2>
-      {% if simulated %}<p class="price"><strong><bdi>{{ plan.price|money }}</bdi></strong> <span>{% t "price.month" %}</span></p>{% else %}<p class="hint">{% t "price.unset" %}</p>{% endif %}
-      {% include "parts/plan_spec.html" %}
-      {% url 'checkout' plan.key as checkout_path %}
-      {% if plan.key == 'institution' %}<a class="btn quiet" href="{% url 'contact' %}?offer=institution">{% t "saas.institution" %}</a>
-      {% elif active_plan.key == plan.key %}<a class="btn quiet" href="{% url 'account' %}">{% t "price.current" %}</a>
-      {% else %}<a class="btn {% if plan.key != 'pro' %}quiet{% endif %}" href="{% if user.is_authenticated %}{{ checkout_path }}{% else %}{% url 'signup' %}?next={{ checkout_path|urlencode }}{% endif %}">{% t "price.pick" plan=plan.name %}{% include "parts/icon.html" with icon="arrow" %}</a>{% endif %}
-    </article>
-    {% endfor %}
+<div class="pricing">
+  <header>
+    <h1>{% t 'nav.pricing' %}</h1>
+    <p>{% t 'price.intro' %}</p>
+  </header>
+  <section class="quote">
+    {% include 'parts/icon.html' with icon='report' %}
+    <div>
+      <h2>{% t 'co.site' %}</h2>
+      <p>{% t 'price.once' %}</p>
+    </div>
+    <strong>{% t 'price.quote' %}</strong>
+    <a class="choice" href="{% url 'contact' %}?service=report">{% t 'price.request' %}{% include 'parts/icon.html' with icon='arrow' %}</a>
+  </section>
+  <h2 id="compare">{% t 'price.compare' %}</h2>
+  <p>{% t 'price.subtitle' %}</p>
+  <p class="compare-hint">{% t 'price.swipe' %} ↔</p>
+  <div class="comparison" tabindex="0" role="region" aria-labelledby="compare">
+    <table aria-labelledby="compare">
+      <thead>
+        <tr>
+          <th scope="col" aria-label="{% t 'price.features' %}"></th>
+          {% for plan in plans %}
+          <th scope="col" id="{{ plan.key }}">
+            {% if plan.key == 'pro' %}<span class="recommended">{% t 'price.recommended' %}</span>{% endif %}
+            <bdi>{{ plan.name }}</bdi>
+            <div class="rate">{% if simulated %}<strong><bdi>{{ plan.price|money }}</bdi> {% t 'price.currency' %}</strong> / {% t 'price.period' %}{% else %}{% t 'price.unset' %}{% endif %}</div>
+          </th>
+          {% endfor %}
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row"><div>{% include 'parts/icon.html' with icon='layers' %}{% t 'price.zones' %}</div></th>
+          {% for plan in plans %}<td>{{ plan.zones }}</td>{% endfor %}
+        </tr>
+        <tr>
+          <th scope="row"><div><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3" stroke-dasharray="4 3"/></svg>{% t 'price.size' %}</div></th>
+          {% for plan in plans %}<td><bdi>{{ plan.maximum }} × {{ plan.maximum }} km</bdi></td>{% endfor %}
+        </tr>
+        <tr>
+          <th scope="row"><div><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="4"/><path d="M2 21v-2a7 6 0 0 1 14 0v2M16 4a4 4 0 0 1 0 8m2 2q4 1 4 7"/></svg>{% t 'price.recipients' %}</div></th>
+          {% for plan in plans %}<td>{{ plan.recipients }}</td>{% endfor %}
+        </tr>
+        <tr>
+          <th scope="row"><div>{% include 'parts/icon.html' with icon='bell' %}{% t 'price.alerts' %}</div></th>
+          {% for plan in plans %}<td><span role="img" aria-label="{% t 'price.included' %}">{% include 'parts/icon.html' with icon='check' %}</span></td>{% endfor %}
+        </tr>
+        <tr>
+          <th scope="row"><div><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4v6h6M3 10a9 9 0 1 1 1 7M12 7v5l4 2"/></svg>{% t 'price.archive' %}</div></th>
+          {% for plan in plans %}<td>{% if plan.history %}{% t 'price.days' %}{% else %}—{% endif %}</td>{% endfor %}
+        </tr>
+        <tr>
+          <th scope="row"><div>{% include 'parts/icon.html' with icon='download' %}{% t 'price.export' %}</div></th>
+          {% for plan in plans %}<td>{% if plan.export %}<span role="img" aria-label="{% t 'price.included' %}">{% include 'parts/icon.html' with icon='check' %}</span>{% else %}—{% endif %}</td>{% endfor %}
+        </tr>
+      </tbody>
+      <tfoot>
+        <tr>
+          <td></td>
+          {% for plan in plans %}
+          <td>
+            {% url 'checkout' plan.key as checkout_path %}
+            {% if active_plan.key == plan.key %}
+              <a class="choice" href="{% url 'account' %}">{% t "price.current" %}</a>
+            {% elif plan.key == 'institution' %}
+              <a class="choice" href="{% url 'contact' %}?offer=institution">{% t 'page.contact' %}</a>
+            {% else %}
+              <a class="choice" href="{% if user.is_authenticated %}{{ checkout_path }}{% else %}{% url 'signup' %}?next={{ checkout_path|urlencode }}{% endif %}">{% t 'price.pick' plan=plan.name %}</a>
+            {% endif %}
+          </td>
+          {% endfor %}
+        </tr>
+      </tfoot>
+    </table>
   </div>
+  <section class="pricing-faq">
+    <h2>{% t 'landing.questions' %}</h2>
+    <details>
+      <summary>{% t 'price.q1' %}</summary>
+      <p>{% t 'price.a1' %}</p>
+    </details>
+    <details>
+      <summary>{% t 'price.q2' %}</summary>
+      <p>{% t 'price.a2' %}</p>
+    </details>
+    <details>
+      <summary>{% t 'price.q3' %}</summary>
+      <p>{% t 'price.a3' %} {% for plan in plans %}<bdi>{{ plan.name }} ({{ plan.maximum }} km)</bdi>{% if not forloop.last %}, {% endif %}{% endfor %}.</p>
+    </details>
+    <details>
+      <summary>{% t 'price.q4' %}</summary>
+      <p>{% t 'price.a4' %}</p>
+    </details>
+    <details>
+      <summary>{% t 'price.q5' %}</summary>
+      <p>{% t 'price.a5' %}</p>
+    </details>
+    <details>
+      <summary>{% t 'price.q6' %}</summary>
+      <p>{% t 'price.a6' %} <a href="{% url 'contact' %}">{% t 'page.contact' %}</a></p>
+    </details>
+  </section>
 </div>
 {% endblock %}
