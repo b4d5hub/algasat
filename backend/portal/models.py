@@ -2,6 +2,7 @@ import secrets
 import uuid
 
 from django.conf import settings
+from django.core.validators import FileExtensionValidator
 from django.db import models
 
 
@@ -15,6 +16,7 @@ class Workspace(models.Model):
     plan = models.CharField(max_length=20, blank=True)
     expires_on = models.DateField(null=True, blank=True)
     cancelled = models.BooleanField(default=False)
+    profile = models.JSONField(default=dict, blank=True)
     language = models.CharField(max_length=2, default="fr")
     channels = models.JSONField(default=list)
     telegram_code = models.CharField(max_length=32, default=link_code, unique=True)
@@ -27,6 +29,7 @@ class Workspace(models.Model):
 
 
 class Zone(models.Model):
+    alerts_enabled = models.BooleanField(default=True)
     workspace = models.ForeignKey(Workspace, on_delete=models.CASCADE, related_name="zones")
     name = models.CharField(max_length=80)
     latitude = models.FloatField()
@@ -44,6 +47,7 @@ class Zone(models.Model):
 
 
 class Observation(models.Model):
+    alert_read = models.BooleanField(default=False)
     zone = models.ForeignKey(Zone, on_delete=models.CASCADE, related_name="observations")
     revision = models.PositiveIntegerField(default=1)
     date = models.DateField()
@@ -88,6 +92,22 @@ class AlertLog(models.Model):
     channel = models.CharField(max_length=12)
     outcome = models.CharField(max_length=12)
     created_at = models.DateTimeField(auto_now_add=True)
+
+
+class SiteReport(models.Model):
+    workspace = models.ForeignKey(Workspace, on_delete=models.CASCADE, related_name="reports")
+    site = models.CharField(max_length=120)
+    period = models.CharField(max_length=40, blank=True, help_text="Ex. 2021 – 2025")
+    thumbnail = models.FileField(upload_to="thumbnails/%Y/%m/", blank=True,
+                                 validators=[FileExtensionValidator(["jpg", "jpeg", "png", "webp"])])
+    date = models.DateField()
+    pdf = models.FileField(upload_to="reports/%Y/%m/", blank=True, validators=[FileExtensionValidator(["pdf"])])
+
+    class Meta:
+        ordering = ["-date", "-pk"]
+
+    def __str__(self):
+        return f"{self.site} — {self.date}"
 
 
 class PilotEnquiry(models.Model):

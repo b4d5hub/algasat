@@ -1,0 +1,8 @@
+{% load static ui %}
+    <section class="dash-map" aria-label="{% t 'map.title' %}">
+      <div id="sea-map" dir="ltr" data-coast="{% static 'img/souss-massa.jpg' %}" data-land="{% static 'geo/land.json' %}"></div>
+      <button id="basemap" aria-label="{% t 'explorer.layers' %}" aria-pressed="true">{% include 'parts/icon.html' with icon='layers' %}<span>{% t 'explorer.satellite' %}</span><span hidden>{% t 'dash.planmap' %}</span><i></i></button>
+      <button id="expand" aria-label="{% t 'explorer.fullscreen' %}" aria-pressed="false">{% include 'parts/icon.html' with icon='expand' %}</button>
+      <div class="zoom"><button aria-label="{% t 'map.zoom_in' %}">+</button><button aria-label="{% t 'map.zoom_out' %}">−</button></div>
+      <p class="map-issue" hidden>{% t 'map.error' %}</p>
+    </section>

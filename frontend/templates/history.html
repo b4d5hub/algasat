@@ -1,0 +1,110 @@
+{% extends "dashboard.html" %}
+{% load static ui %}
+{% block title %}{% t 'dash.history' %} · AlgaSat{% endblock %}
+{% block head %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/history.css' %}">{% endblock %}
+{% block content %}
+<div class="desk timeline">
+  <div class="dash-heading">
+    <div><h1>{% t 'dash.history' %}</h1><p>{% t 'timeline.intro' %}</p></div>
+    {% if items %}
+    <form class="time-controls" method="get">
+      <label class="picker">
+        {% include 'parts/icon.html' with icon='pin' %}
+        <select id="history-zone" name="zone" aria-label="{% t 'co.zone' %}">
+          {% for item in items %}<option value="{{ item.zone.pk }}"{% if selected.pk == item.zone.pk %} selected{% endif %}>{{ item.zone.name }}</option>{% endfor %}
+        </select><i></i>
+      </label>
+      <details class="calendar">
+        <summary>
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M7 3v4m10-4v4"/></svg>
+          <bdi>{{ start|date:"j N" }}{% if start.year != end.year %} {{ start.year }}{% endif %} – {{ end|date:"j N Y" }}</bdi><i></i>
+        </summary>
+        <div>
+          <label>{% t 'timeline.start' %}<input type="date" name="start" min="{{ earliest|date:'Y-m-d' }}" max="{{ today|date:'Y-m-d' }}" value="{{ start|date:'Y-m-d' }}" required></label>
+          <label>{% t 'timeline.end' %}<input type="date" name="end" min="{{ start|date:'Y-m-d' }}" max="{{ today|date:'Y-m-d' }}" value="{{ end|date:'Y-m-d' }}" required></label>
+          <button class="btn">{% t 'timeline.apply' %}</button>
+        </div>
+      </details>
+    </form>
+    {% endif %}
+  </div>
+  {% if items %}
+  <section class="panel history">
+    <header>
+      <h2>{% include 'parts/icon.html' with icon='trend' %}<span>{% t 'dash.chl' %} · <bdi>{{ selected.name }}</bdi></span></h2>
+      <div class="ranges">
+        {% for n in presets %}<a href="?zone={{ selected.pk }}&amp;days={{ n }}"{% if days == n %} aria-current="true"{% endif %}>{% t 'dash.days' count=n %}</a>{% endfor %}
+      </div>
+    </header>
+    {% if reading %}
+    <div class="latest signal-{{ reading.status }}">
+      <strong id="reading" dir="ltr">{{ reading.value|decimal }} mg/m³</strong>
+      <span class="signal">{% t reading.label %}</span>
+      {% if reading.date != end %}<small>{{ reading.date|date:"j N Y" }}</small>{% endif %}
+    </div>
+    <div class="keys"><span>{% t 'dash.chl' %}</span><span>{% t 'home.chart_band' %}</span></div>
+    <div class="plot"><canvas role="img" aria-label="{% t 'dash.chl' %}" {% if demo %}data-demo{% endif %}></canvas></div>
+    {{ chart|json_script:"history-data" }}
+    {% else %}<p class="empty-history">{% t 'zone.history_empty' %}</p>{% endif %}
+  </section>
+  <section class="recent-readings">
+    <header>
+      <h2>{% t 'timeline.recent' %}</h2>
+      <form method="get">
+        <input type="hidden" name="zone" value="{{ selected.pk }}">
+        <input type="hidden" name="start" value="{{ start|date:'Y-m-d' }}">
+        <input type="hidden" name="end" value="{{ end|date:'Y-m-d' }}">
+        <label class="picker">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h20l-8 10v6l-4 2v-8z"/></svg>
+          <select name="status" aria-label="{% t 'timeline.state' %}">
+            <option value="">{% t 'zones.all' %}</option>
+            {% for key,label in history_labels.items %}<option value="{{ key }}"{% if key == status %} selected{% endif %}>{% t label %}</option>{% endfor %}
+          </select><i></i>
+        </label>
+      </form>
+    </header>
+    <div class="observations">
+      <table aria-label="{% t 'timeline.recent' %}">
+        <thead><tr>
+          <th scope="col">{% t 'timeline.date' %}</th>
+          <th scope="col">{% t 'dash.chl' %}</th>
+          <th scope="col">{% t 'home.chart_band' %}</th>
+          <th scope="col">{% t 'timeline.state' %}</th>
+          <th scope="col">{% t 'zone.bulletin' %}</th>
+        </tr></thead>
+        <tbody>
+          {% for row in page %}
+          <tr class="signal-{{ row.status }}">
+            <th scope="row">{{ row.date|date:"j N Y" }}</th>
+            <td data-label="{% t 'dash.chl' %}"><bdi>{{ row.value|decimal }} mg/m³</bdi></td>
+            <td data-label="{% t 'home.chart_band' %}">{% if row.low != None and row.high != None %}<bdi>{{ row.low|decimal }} – {{ row.high|decimal }} mg/m³</bdi>{% else %}—{% endif %}</td>
+            <td><span class="signal">{% t row.label %}</span></td>
+            <td>
+              <button class="open-note" aria-label="{% t 'zone.bulletin' %} · {{ row.date|date:'j N Y' }}">{% include 'parts/icon.html' with icon='report' %}</button>
+              <dialog>
+                <form method="dialog"><button aria-label="{% t 'action.close' %}">×</button></form>
+                <h2>{% t 'zone.bulletin' %} · {{ selected.name }}</h2>
+                <p>{{ row.date|date:"j N Y" }} · <bdi>{{ row.value|decimal }} mg/m³</bdi></p>
+                <p dir="auto">{% if row.bulletin %}{{ row.bulletin }}{% else %}{% t 'zone.bulletin_empty' %}{% endif %}</p>
+                {% if demo %}<p>{% t 'dash.demo' %}</p>{% endif %}
+              </dialog>
+            </td>
+          </tr>
+          {% empty %}<tr><td colspan="5">{% if reading %}{% t 'timeline.none' %}{% else %}{% t 'zone.history_empty' %}{% endif %}</td></tr>{% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <footer>
+      {% if demo %}<span>{% t 'dash.demo' %}</span>{% endif %}
+      <div class="paging">
+        <a aria-label="{% t 'timeline.prev' %}" {% if page.has_previous %}href="{% querystring page=page.previous_page_number %}"{% else %}aria-disabled="true"{% endif %}><i></i></a>
+        <a aria-label="{% t 'timeline.next' %}" {% if page.has_next %}href="{% querystring page=page.next_page_number %}"{% else %}aria-disabled="true"{% endif %}><i></i></a>
+      </div>
+    </footer>
+  </section>
+  {% else %}
+  <section class="panel empty-desk"><h2>{% t 'dash.empty' %}</h2><p>{% t 'dash.empty_detail' %}</p><a class="btn" href="{% url 'zone_add' %}">{% t 'zone.add' %}</a></section>
+  {% endif %}
+</div>
+{% endblock %}
+{% block scripts %}{{ block.super }}{% if items %}<script defer src="{% static 'js/history.js' %}"></script>{% endif %}{% endblock %}

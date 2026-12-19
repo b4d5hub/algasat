@@ -1,0 +1,12 @@
+{% load static ui %}
+<figure>
+  <a href="{% static 'img/product/'|add:name|add:'-'|add:lang|add:'.png' %}" aria-label="{% t description %} {% t 'saas.fullscreen' %}">
+    {% if lang == 'fr' %}
+    <span class="preview-crop {{ name }}-crop">
+      <img loading="lazy" src="{% static 'img/product/' %}{% if name == 'dashboard' %}zones{% else %}tools{% endif %}-preview.png" alt="{% t description %}" width="1536" height="1024">
+    </span>
+    {% else %}
+    <img loading="lazy" src="{% static 'img/product/'|add:name|add:'-ar.png' %}" alt="{% t description %}">
+    {% endif %}
+  </a>
+</figure>

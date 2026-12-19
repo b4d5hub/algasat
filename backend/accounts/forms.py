@@ -10,6 +10,11 @@ class LoginForm(forms.Form):
     email = forms.EmailField(max_length=150, widget=forms.EmailInput(attrs={"autocomplete": "email", "dir": "ltr"}))
     password = forms.CharField(widget=forms.PasswordInput(attrs={"autocomplete": "current-password"}), max_length=256, strip=False)
 
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["email"].widget.attrs["placeholder"] = "vous@exemple.ma"
+        self.fields["password"].widget.attrs["placeholder"] = "••••••••••"
+
     def clean_email(self):
         return self.cleaned_data["email"].casefold()
 
@@ -18,6 +23,12 @@ class SignupForm(LoginForm):
     name = forms.CharField(max_length=120, widget=forms.TextInput(attrs={"autocomplete": "name"}))
     organisation = forms.CharField(max_length=120, widget=forms.TextInput(attrs={"autocomplete": "organization"}))
     password = forms.CharField(widget=forms.PasswordInput(attrs={"autocomplete": "new-password"}), max_length=256, strip=False)
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["name"].widget.attrs["placeholder"] = "Amine Alaoui"
+        self.fields["organisation"].widget.attrs["placeholder"] = "Atlas Marine"
+        self.fields["email"].widget.attrs["placeholder"] = "amine@exemple.ma"
 
     def clean(self):
         data = super().clean()

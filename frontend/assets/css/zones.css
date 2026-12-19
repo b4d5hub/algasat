@@ -1,0 +1,72 @@
+.zone-manager .dash-heading { margin-inline-end:0; }
+.zone-manager h1 { font-size:2.3em; }
+.zone-manager .dash-heading p { font-size:1.02em; }
+.zone-manager .dash-heading .btn { font-size:1.08em; min-height:2.55em; padding-inline:1.65em; }
+.zone-manager .dash-map:not(.expanded) { height:clamp(330px,23vw,430px); }
+.zone-manager .filters { margin:1.35em .2em; gap:1.35em; }
+.zone-manager .filters label:first-child { max-width:44%; }
+.layouts { display:flex; border:1px solid #89ac9e; border-radius:10px; overflow:hidden; }
+.zone-manager .layouts .icon { display:block; position:static; color:inherit; }
+.layouts button { display:grid; place-items:center; min-width:3.65em; height:2.5em; color:var(--pine); }
+.layouts button[aria-pressed=true] { background:var(--pine); color:#fff; }
+.zone-manager .records { margin-inline:.2em; }
+.zone-manager .records th:first-child { width:28%; }
+.zone-manager .records :is(td,th) { padding-block:.56em; }
+.zone-manager .records :is(td,th):nth-child(4) { text-align:center; width:15%; }
+.zone-manager .records td:last-child { width:24%; }
+.zone-manager .number { margin:0; font-weight:700; }
+.zone-manager .signal { display:inline-block; padding:.22em 1em; font-size:.9em; }
+.zone-manager [role=switch] { position:relative; width:2.7em; height:1.45em; border-radius:2em; background:#728078; vertical-align:middle; }
+.zone-manager [role=switch]::before { content:""; position:absolute; inset:-6px 0; }
+.zone-manager [role=switch]::after {
+  content:""; position:absolute; left:.16em; top:.16em; width:1.13em; height:1.13em;
+  border-radius:50%; background:white; box-shadow:0 1px 5px #002a2455;
+}
+.zone-manager [aria-checked=true] { background:#005431; }
+.zone-manager [aria-checked=true]::after { left:1.41em; }
+.zone-manager [role=switch]:disabled { opacity:.55; }
+.zone-manager .file-actions button { display:grid; place-items:center; height:44px; width:44px; color:inherit; border-radius:9px; }
+.zone-manager .file-actions button:hover { background:#e4f6d6; }
+.zone-manager [data-options] { letter-spacing:.12em; }
+.zone-manager .records tr.selected { background:#f0fae7; }
+.zone-manager dialog { width:min(92%,410px); margin:auto; text-align:start; }
+.zone-manager dialog button { float:inline-end; width:36px; height:36px; }
+.zone-manager dialog h2 { overflow-wrap:anywhere; }
+.zone-manager dialog a { display:block; padding:.8em; margin-top:.5em; border:1px solid var(--hair); border-radius:9px; }
+.zone-manager dialog a:hover { text-decoration:underline; }
+.zone-manager dialog a[href$="#delete-zone"] { color:#a02b20; }
+.zone-manager [hidden],.dashboard .alert-count[hidden],.dash-bar #alerts [hidden] { display:none; }
+#save-error { color:#9b261a; }
+.zone-manager.cards .records { border:0; overflow:visible; }
+.zone-manager.cards :is(table,tbody) { display:block; }
+.zone-manager.cards thead { position:absolute; clip-path:inset(50%); height:1px; overflow:hidden; }
+.zone-manager.cards tbody { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr)); gap:1em; }
+.zone-manager.cards tr:not([hidden]) {
+  display:grid; grid-template-columns:1fr auto; align-items:center; padding:1em;
+  border:1px solid var(--hair); border-radius:16px; gap:.5em;
+}
+.zone-manager.cards .records tr>:is(td,th) { padding:0; width:auto; }
+.zone-manager.cards .records tr>:is(:first-child,:nth-child(2),:last-child) { grid-column:1/-1; }
+.zone-manager.cards td:nth-child(2) { display:flex; justify-content:space-between; }
+.zone-manager.cards td:nth-child(2)::before { content:attr(data-label); color:#435562; }
+.zone-manager.cards .file-actions { margin-top:.4em; border-top:1px solid var(--hair); justify-content:space-around; }
+@media(max-width:1100px) {
+ .zone-manager .records th:first-child { width:23%; }
+ .zone-manager .file-actions { gap:.2em; }
+}
+@media(max-width:800px) {
+ .zone-manager .filters { gap:.6em; }
+ .zone-manager .filters label:first-child { max-width:none; }
+ .zone-manager .records tr>:is(td,th):nth-child(n) { width:auto; padding:0; }
+ .zone-manager .records td:last-child { grid-column:1/-1; }
+ .zone-manager .file-actions { justify-content:space-around; }
+ .zone-manager .dash-heading { margin-inline:0; flex-wrap:wrap; }
+ .zone-manager h1 { font-size:1.85em; }
+ .zone-manager .dash-heading .btn { font-size:1em; }
+ .zone-manager .library-meta { font-size:.8em; gap:1em; }
+}
+@media(max-width:510px) {
+ .zone-manager .dash-heading .btn { width:100%; }
+ .zone-manager.cards .records tr { background:#f4f9f5; padding:1.25em; }
+ .layouts button { height:42px; min-width:44px; }
+}

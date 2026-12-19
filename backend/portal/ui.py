@@ -7,8 +7,63 @@ from billing.services import active_plan
 COPY = {
     key: (fr, ar)
     for key, fr, ar in (line.split("|", 2) for line in """
+co.tag|AlgaSat · Observation par satellite|AlgaSat · الرصد عبر الأقمار الصناعية
+co.title|Connaître et surveiller vos eaux côtières.|تعرّف على مياهك الساحلية وراقبها.
+co.intro|Explorez l’histoire d’un site ou recevez des alertes quand l’eau change.|استكشف تاريخ موقع أو تلقّ تنبيهات عند تغيّر المياه.
+co.report|Connaître une zone|التعرّف على منطقة
+co.monitor|Surveiller une zone|مراقبة منطقة
+co.need|De quoi avez-vous besoin ?|ماذا تحتاج؟
+co.once|Rapport ponctuel|تقرير عند الطلب
+co.subscribe|Abonnement|اشتراك
+co.history|Avant de lancer un projet, découvrez comment l’eau a évolué au fil des saisons et des années.|قبل إطلاق مشروعك، اكتشف كيف تغيّرت المياه عبر الفصول والسنوات.
+co.alert|Suivez votre site au quotidien et recevez une alerte en cas de changement inhabituel.|تابع موقعك يوميًا وتلقّ تنبيهًا عند حدوث تغيّر غير معتاد.
+co.ask|Demander un rapport|طلب تقرير
+co.plans|Voir les offres|عرض الباقات
+co.where|Quelle zone vous intéresse ?|ما المنطقة التي تهمك؟
+co.choice|Votre besoin|احتياجك
+co.size|Taille de la zone|حجم المنطقة
+co.next|Continuer|متابعة
+co.who|À qui s’adresse AlgaSat ?|لمن صُمّم AlgaSat؟
+co.prev|Secteur précédent|القطاع السابق
+co.forward|Secteur suivant|القطاع التالي
+sector.1|Fermes aquacoles|مزارع الأحياء المائية
+sector.2|Dessalement|تحلية المياه
+sector.3|Bureaux d’études|مكاتب الدراسات
+sector.4|Exploitations conchylicoles|مزارع المحار
+sector.5|Institutions et collectivités|المؤسسات والجماعات المحلية
+sector.6|Investisseurs et porteurs de projets|المستثمرون وأصحاب المشاريع
+sector.7|Centres de purification et d’expédition|مراكز التنقية والشحن
+co.solutions|Solutions|الحلول
+co.sectors|Secteurs|القطاعات
+co.platform|Plateforme|المنصة
+co.info|Informations|معلومات
+co.site|Rapport de site|تقرير الموقع
+co.farms|Aquaculture|تربية الأحياء المائية
+co.studies|Études et collectivités|الدراسات والجماعات المحلية
+co.past|Comprendre hier.|افهم الماضي.
+co.now|Surveiller aujourd’hui.|راقب الحاضر.
+co.future|Anticiper demain.|استشرف المستقبل.
+co.map|Explorer la carte|استكشف الخريطة
+co.zone|Zone|المنطقة
+page.limit|AlgaSat ne détecte pas les toxines et ne remplace pas les analyses officielles.|لا يكشف AlgaSat السموم ولا يحل محل التحاليل الرسمية.
+page.coast|Littoral marocain|الساحل المغربي
+page.chl|Chlorophylle|الكلوروفيل
+page.ref|Référence saisonnière|المرجع الموسمي
+page.normal|la normale saisonnière|المعدل الموسمي
+page.field|Vérification terrain|التحقق الميداني
+page.cloud|Les nuages peuvent limiter les observations.|قد تحدّ الغيوم من الرصد.
+page.zone|1 zone de {size} × {size} km max.|منطقة واحدة بحد أقصى {size} × {size} كم
+page.zones|{count} zones de {size} × {size} km max.|{count} مناطق بحد أقصى {size} × {size} كم لكل منطقة
+page.or|E-mail ou Telegram|البريد الإلكتروني أو تيليغرام
+page.and|E-mail et Telegram|البريد الإلكتروني وتيليغرام
+page.both|Bulletins en français et en arabe|نشرات بالفرنسية والعربية
+page.none|Aucun destinataire supplémentaire|لا مستلمين إضافيين
+page.more|{count} destinataires supplémentaires|{count} مستلمين إضافيين
+page.csv|et export CSV|وتصدير CSV
+page.request|Demander un accès|طلب الوصول
+page.contact|Nous contacter|تواصلوا معنا
 explorer.title|Votre zone de suivi|منطقة المتابعة
-explorer.search|Rechercher un lieu ou saisir lat, lon…|ابحثوا عن مكان أو أدخلوا إحداثيات…
+explorer.search|Rechercher un lieu ou des coordonnées|ابحثوا عن مكان أو إحداثيات
 explorer.find|Rechercher|بحث
 explorer.tools|Outils de sélection|أدوات التحديد
 explorer.place|Placer|تحديد
@@ -31,13 +86,13 @@ explorer.center|Centre de la zone|مركز المنطقة
 explorer.continue|Préparer mon suivi|إعداد المتابعة
 explorer.no_payment|Sans paiement · Zone à confirmer avec notre équipe|دون دفع · تؤكد المنطقة مع فريقنا
 explorer.map_note|Fonds cartographiques Esri / OpenStreetMap. L’imagerie n’est pas en temps réel et ne mesure pas la chlorophylle. Le suivi pilote reste centré sur le Souss-Massa.|خرائط Esri وOpenStreetMap. الصور ليست مباشرة ولا تقيس الكلوروفيل. تتركز المتابعة التجريبية في سوس ماسة.
-explorer.hero_signal|Du satellite à vos parcs.|من القمر الاصطناعي إلى مزارعكم.
+explorer.hero_signal|Du satellite à vos parcs|من القمر الاصطناعي إلى مزارعكم.
 explorer.illustration|Illustration générée par IA · site fictif|صورة مولدة بالذكاء الاصطناعي · موقع تخيلي
 explorer.bulletins|Bulletins bilingues|نشرات بلغتين
 explorer.field|Vérifications sur le terrain|التحقق الميداني
 explorer.signal|Comprendre avant d’agir|الفهم قبل التصرف
-explorer.story_title|Un signal clair. Une vérification au bon endroit.|إشارة واضحة. تحقق في المكان المناسب.
-explorer.story_text|Le satellite donne du contexte. Votre bulletin rapproche la chlorophylle de sa référence saisonnière pour préparer les observations sur vos parcs conchylicoles.|يوفر القمر الاصطناعي سياقاً. تقارن نشرتكم الكلوروفيل بمرجعه الموسمي لإعداد المعاينات في مزارع الصدفيات.
+explorer.story_title|Un signal clair pour cibler vos vérifications.|إشارة واضحة لتحديد مواضع التحقق.
+explorer.story_text|Comparez la chlorophylle à sa normale saisonnière pour préparer vos contrôles sur le terrain.|قارنوا الكلوروفيل بالمعدل الموسمي للتحضير للتحقق الميداني.
 explorer.field_alt|Illustration réaliste d’un technicien prélevant de l’eau près de parcs conchylicoles.|صورة توضيحية واقعية لتقني يأخذ عينة مياه قرب مزارع الصدفيات.
 image.zones|Illustration photoréaliste : parcs ostréicoles vus du ciel dans une lagune côtière.|صورة توضيحية واقعية لمزارع المحار من الجو في بحيرة ساحلية.
 image.satellite|Illustration d’un satellite d’observation au-dessus du littoral.|صورة توضيحية لقمر اصطناعي يرصد الساحل.
@@ -57,14 +112,14 @@ site.organisations_image|Illustration photoréaliste d’une analyste suivant le
 saas.pilot|Programme pilote|البرنامج التجريبي
 saas.join|Demander un accès pilote|طلب وصول تجريبي
 saas.headline|Sachez quand vérifier vos parcs.|اعرفوا متى تتحققون من مزارعكم.
-saas.intro|Comparez la chlorophylle à la normale saisonnière, consultez le bulletin et préparez vos vérifications sur les zones conchylicoles du Souss-Massa.|قارنوا الكلوروفيل بالمعدل الموسمي، واطلعوا على النشرة، واستعدوا للتحقق من مناطق تربية الصدفيات في سوس ماسة.
+saas.intro|Suivez la chlorophylle par satellite et repérez les zones à vérifier sur le littoral du Souss-Massa.|تابعوا الكلوروفيل عبر الأقمار الاصطناعية وحددوا المناطق التي تستدعي التحقق على ساحل سوس ماسة.
 saas.try|Essayer la carte|تجربة الخريطة
-saas.sample|Interface réelle · données d’exemple|واجهة فعلية · بيانات توضيحية
+saas.sample|Données d’exemple|بيانات توضيحية
 saas.sample_zone|Zone de démonstration · Souss-Massa|منطقة توضيحية · سوس ماسة
-saas.example|Exemple fictif, pas une observation actuelle.|مثال افتراضي، وليس رصداً حالياً.
+saas.example|Exemple fictif|مثال افتراضي
 saas.lab|AlgaSat aide à orienter les vérifications. Il ne détecte pas les toxines et ne remplace pas les analyses officielles.|يساعد AlgaSat في توجيه الفحوص. لا يكشف السموم ولا يحل محل التحاليل الرسمية.
 saas.map_title|Votre zone, en quelques secondes.|منطقتكم في ثوانٍ.
-saas.map_intro|Recherchez votre littoral, zoomez sur vos parcs et définissez votre périmètre de suivi.|ابحثوا عن ساحلكم وكبروا العرض نحو مزارعكم وحددوا نطاق المتابعة.
+saas.map_intro|Recherchez un lieu, puis ajustez le carré de suivi sur la carte.|ابحثوا عن مكان، ثم اضبطوا مربع المتابعة على الخريطة.
 saas.selected|Zone sélectionnée|المنطقة المحددة
 saas.one_zone|1 zone suivie|منطقة متابعة واحدة
 saas.area|Surface du carré|مساحة المربع
@@ -75,49 +130,49 @@ saas.map_invalid|Le carré doit rester dans la zone visible. Ajustez ses coordon
 saas.workflow|Du satellite à la vérification|من القمر الاصطناعي إلى الفحص
 saas.step1|Définissez votre zone|حددوا منطقتكم
 saas.step1_text|Placez votre parc sur la carte et ajustez le carré de suivi.|حددوا مزرعتكم على الخريطة واضبطوا مربع المتابعة.
-saas.step2|Lisez le signal dans son contexte|افهموا المؤشر في سياقه
-saas.step2_text|Consultez la date, la couverture exploitable et l’écart à la normale saisonnière.|راجعوا التاريخ والتغطية الصالحة والفارق عن المعدل الموسمي.
+saas.step2|Interprétez le signal|فسّروا الإشارة
+saas.step2_text|Comparez la chlorophylle à la normale saisonnière.|قارنوا الكلوروفيل بالمعدل الموسمي.
 saas.step3|Organisez la vérification|نظموا الفحص
-saas.step3_text|Partagez le bulletin avec votre équipe et préparez la surveillance sur le terrain.|شاركوا النشرة مع فريقكم واستعدوا للمراقبة الميدانية.
-saas.product_title|Voici ce que vous utiliserez.|إليكم ما ستستخدمونه.
-saas.product_intro|Captures de l’application actuelle, avec des zones et observations fictives.|لقطات من التطبيق الحالي بمناطق وأرصاد افتراضية.
+saas.step3_text|Partagez le bulletin et préparez le contrôle sur le terrain.|شاركوا النشرة مع فريقكم واستعدوا للمراقبة الميدانية.
+saas.product_title|Vos outils de suivi|أدوات المتابعة
+saas.product_intro|Aperçu de l’application avec des données fictives.|نظرة على التطبيق ببيانات افتراضية.
 saas.feature1|Vos parcs, sur un seul tableau de bord.|مزارعكم في لوحة متابعة واحدة.
-saas.feature1_text|Repérez les zones à vérifier et ouvrez leur dernière observation depuis la carte ou la liste.|حددوا المناطق التي تحتاج إلى تحقق وافتحوا آخر رصد من الخريطة أو القائمة.
+saas.feature1_text|Repérez les zones à vérifier et ouvrez la dernière observation depuis la carte ou la liste.|حددوا المناطق التي تحتاج إلى تحقق وافتحوا آخر رصد من الخريطة أو القائمة.
 saas.feature2|Une courbe, avec sa référence saisonnière.|منحنى مع مرجعه الموسمي.
 saas.feature2_text|Avec Pro et Institution, consultez 60 jours d’historique. Les lacunes restent visibles quand une observation manque.|مع Pro وInstitution، راجعوا سجل 60 يوماً. تبقى الفجوات ظاهرة عند غياب رصد.
-saas.feature3|Des préférences d’alerte pour votre équipe.|إعدادات تنبيه لفريقكم.
-saas.feature3_text|Choisissez la langue et les canaux e-mail ou Telegram selon l’offre. Leur activation fait partie de la mise en place du pilote.|اختاروا اللغة والبريد الإلكتروني أو تيليغرام حسب العرض. تفعيل القنوات جزء من إعداد البرنامج التجريبي.
+saas.feature3|Des alertes adaptées à votre équipe.|تنبيهات تناسب فريقكم.
+saas.feature3_text|Choisissez la langue des bulletins et les canaux de réception selon votre offre.|اختاروا لغة النشرات وقنوات الاستلام حسب عرضكم.
 saas.fullscreen|Agrandir la capture|تكبير اللقطة
-saas.screenshot1|Capture réelle du tableau de bord avec trois zones fictives et leur carte.|لقطة فعلية للوحة المتابعة بثلاث مناطق افتراضية وخريطتها.
-saas.screenshot2|Capture réelle de la courbe de chlorophylle et de la plage saisonnière, données fictives.|لقطة فعلية لمنحنى الكلوروفيل والنطاق الموسمي ببيانات افتراضية.
-saas.screenshot3|Capture réelle des réglages de langue et des canaux d’alerte.|لقطة فعلية لإعدادات اللغة وقنوات التنبيه.
-saas.proof_title|Un pilote local, des limites explicites.|برنامج تجريبي محلي بحدود واضحة.
-saas.proof_text|AlgaSat est en phase pilote sur le littoral du Souss-Massa. L’objectif : vérifier l’utilité du suivi avec les professionnels de la conchyliculture.|AlgaSat في مرحلة تجريبية على ساحل سوس ماسة، بهدف التحقق من فائدة المتابعة مع مهنيي تربية الصدفيات.
-saas.source|Source des observations|مصدر الأرصاد
+saas.screenshot1|Exemple de tableau de bord avec trois zones fictives et leur carte.|لوحة متابعة بثلاث مناطق افتراضية وخريطتها.
+saas.screenshot2|Exemple de courbe de chlorophylle et de plage saisonnière sur 60 jours.|مثال لمنحنى الكلوروفيل والنطاق الموسمي على مدى 60 يوماً.
+saas.screenshot3|Aperçu des réglages de langue et des canaux d’alerte.|معاينة لإعدادات اللغة وقنوات التنبيه.
+saas.proof_title|Sur le littoral du Souss-Massa.|على ساحل سوس ماسة.
+saas.proof_text|Avec les conchyliculteurs de la région, nous évaluons l’utilité du suivi satellite pour préparer les contrôles sur le terrain.|نقيّم مع مربّي الصدفيات في المنطقة فائدة المتابعة بالأقمار الاصطناعية للتحضير للتحقق الميداني.
+saas.source|Source prévue|المصدر المرتقب
 saas.source_text|Copernicus Marine est la source prévue pour le suivi de la chlorophylle. Les cartes de contexte ne sont pas des cartes de concentration.|كوبرنيكوس البحرية هي المصدر المقرر لمتابعة الكلوروفيل. خرائط الخلفية ليست خرائط تركيز.
-saas.frequency|Disponibilité & précision|التوفر والدقة
+saas.frequency|Disponibilité|التوفر
 saas.frequency_text|La fréquence et la résolution du flux retenu seront confirmées pour le pilote. Pas de suivi en temps réel garanti ; nuages et couverture peuvent limiter les observations.|سيتم تأكيد وتيرة التدفق المختار ودقته في البرنامج التجريبي. لا تُضمن متابعة آنية، وقد تحد الغيوم والتغطية من الأرصاد.
 saas.status|Ce qui est prêt à essayer|ما هو جاهز للتجربة
 saas.status_text|La carte, les zones, les bulletins et l’historique sont consultables dans l’application. L’alimentation des observations et l’activation des alertes restent à valider pendant le pilote.|يمكن تجربة الخريطة والمناطق والنشرات والسجل في التطبيق. تغذية الأرصاد وتفعيل التنبيهات ما زالا بحاجة إلى تحقق خلال البرنامج التجريبي.
 saas.pricing|Une offre selon votre nombre de zones.|عرض حسب عدد مناطقكم.
-saas.pricing_note|Offres indicatives du programme pilote. Conditions à confirmer avant tout engagement.|عروض استرشادية للبرنامج التجريبي. تُؤكد الشروط قبل أي التزام.
+saas.pricing_note|Tarifs indicatifs du programme pilote, à confirmer avant tout engagement.|عروض استرشادية للبرنامج التجريبي. تُؤكد الشروط قبل أي التزام.
 saas.institution|Parlons de vos besoins|لنتحدث عن احتياجاتكم
 saas.faq_frequency|À quelle fréquence les données sont-elles mises à jour ?|ما وتيرة تحديث البيانات؟
 saas.faq_pilot|Comment rejoindre le programme pilote ?|كيف أنضم إلى البرنامج التجريبي؟
 saas.faq_pilot_answer|Envoyez une demande avec votre organisation et les zones que vous souhaitez suivre. Les conditions du pilote seront à confirmer ensemble.|أرسلوا طلباً بمؤسستكم والمناطق المراد متابعتها. تُحدد شروط البرنامج التجريبي معاً.
 saas.final_title|Préparez la prochaine vérification de vos parcs.|استعدوا للفحص القادم لمزارعكم.
-saas.final_text|Parlons de vos zones et de ce que vous attendez du suivi satellite.|لنتحدث عن مناطقكم وتوقعاتكم من المتابعة الفضائية.
+saas.final_text|Parlons de vos zones et de vos attentes pour le suivi satellite.|لنتحدث عن مناطقكم وتوقعاتكم من المتابعة الفضائية.
 saas.terms|Conditions du pilote|شروط البرنامج التجريبي
 saas.privacy|Confidentialité|الخصوصية
-saas.contact|Contact & accès pilote|التواصل والوصول التجريبي
-saas.contact_intro|Décrivez vos zones et vos besoins. Votre demande sera enregistrée pour l’équipe du pilote.|صفوا مناطقكم واحتياجاتكم. سيُحفظ طلبكم لفريق البرنامج التجريبي.
+saas.contact|Contact|التواصل
+saas.contact_intro|Décrivez vos zones et vos besoins. Votre demande sera enregistrée pour notre équipe.|صفوا مناطقكم واحتياجاتكم. سيُحفظ طلبكم لفريقنا.
 saas.name|Votre nom|اسمكم
 saas.email|E-mail|البريد الإلكتروني
 saas.org|Organisation|المؤسسة
 saas.message|Vos zones et vos besoins|مناطقكم واحتياجاتكم
 saas.submit|Envoyer la demande|إرسال الطلب
 saas.sent|Votre demande est enregistrée. Aucun paiement n’a été effectué.|تم حفظ طلبكم. لم يُجر أي دفع.
-saas.request_note|Ces informations servent à traiter votre demande de pilote. Consultez la notice de confidentialité.|تُستخدم هذه المعلومات لمعالجة طلبكم. اطلعوا على إشعار الخصوصية.
+saas.request_note|Ces informations servent à traiter votre demande. Consultez la notice de confidentialité.|تُستخدم هذه المعلومات لمعالجة طلبكم. اطلعوا على إشعار الخصوصية.
 saas.operator_pending|Les coordonnées publiques de l’exploitant sont en cours de publication. Ce site est une version pilote.|بيانات التواصل العامة للمشغل قيد النشر. هذا الموقع نسخة تجريبية.
 saas.terms_intro|Informations sur le fonctionnement actuel du pilote ; les conditions contractuelles définitives restent à confirmer avant un engagement.|معلومات عن العمل الحالي للبرنامج التجريبي؛ تُؤكد الشروط التعاقدية النهائية قبل الالتزام.
 saas.terms_access|L’accès est destiné à évaluer le suivi des zones conchylicoles. Les données de démonstration sont fictives. Les tarifs affichés sont indicatifs ; le paiement de cette version est simulé.|الوصول مخصص لتقييم متابعة مناطق تربية الصدفيات. بيانات العرض افتراضية والأسعار استرشادية؛ الدفع في هذه النسخة محاكى.
@@ -255,12 +310,12 @@ landing.cta|Gardez un œil sur vos eaux.|ابقوا على اطلاع بحالة
 landing.faq_label|En pratique|عملياً
 landing.faq|Quelques repères avant de commencer.|ما تحتاجون معرفته قبل البدء.
 landing.faq1|Que suit AlgaSat ?|ما الذي يتابعه AlgaSat؟
-landing.answer1|AlgaSat suit la chlorophylle dans vos zones côtières et la compare à une référence saisonnière pour vous aider à organiser votre surveillance.|يتابع AlgaSat الكلوروفيل في مناطقكم الساحلية ويقارنه بمرجع موسمي لمساعدتكم على تنظيم المراقبة.
+landing.answer1|AlgaSat compare la chlorophylle observée par satellite à sa normale saisonnière pour vous aider à cibler les vérifications sur le terrain.|يتابع AlgaSat الكلوروفيل في مناطقكم الساحلية ويقارنه بمرجع موسمي لمساعدتكم على تنظيم المراقبة.
 landing.faq2|Les images sont-elles toujours disponibles ?|هل الصور متاحة دائماً؟
 landing.answer2|La disponibilité dépend des observations et de leur qualité. La date et la couverture utile sont affichées. Une absence de données est signalée.|يعتمد توفر الصور على الرصد وجودته. يظهر التاريخ ونسبة التغطية المفيدة، ويُشار إلى غياب البيانات.
 landing.faq3|Comment commencer ?|كيف أبدأ؟
 landing.answer3|Créez un compte, choisissez une offre, puis placez votre première zone et configurez vos alertes.|أنشئوا حساباً واختاروا عرضاً، ثم حددوا منطقتكم الأولى واضبطوا التنبيهات.
-landing.faq4|Le bulletin remplace-t-il une analyse ?|هل تحل النشرة محل التحليل؟
+landing.faq4|Le bulletin remplace-t-il les analyses officielles ?|هل تحل النشرة محل التحاليل الرسمية؟
 landing.answer4|Le bulletin aide à orienter la surveillance et les prélèvements. La mesure des toxines et les décisions sanitaires relèvent des analyses et des autorités compétentes.|تساعد النشرة في توجيه المراقبة وأخذ العينات. ويعود قياس السموم والقرارات الصحية إلى التحاليل والجهات المختصة.
 landing.history_clean|Le suivi, au fil des saisons.|المتابعة عبر الفصول.
 landing.questions|Questions fréquentes|الأسئلة الشائعة
@@ -329,8 +384,39 @@ home.lab|Les analyses officielles déterminent la suite à donner. La mesure des
 home.photo_work|Travail sur les parcs à huîtres à marée basse.|العمل في مزارع المحار أثناء الجزر.
 home.photo_beds|Rangées de parcs à huîtres sur l’estran.|صفوف من مزارع المحار على الشاطئ أثناء الجزر.
 home.plan_cta|Comparer les offres|مقارنة العروض
-price.title|Choisir une offre|اختيار عرض
-price.intro|Comparez le nombre de zones, leur taille et vos options d’alerte.|قارنوا عدد المناطق ومساحتها وخيارات التنبيه.
+price.title|Choisissez votre offre|اختاروا عرضكم
+price.intro|Un rapport ponctuel ou un suivi par abonnement.|تقرير عند الطلب أو متابعة باشتراك.
+price.once|Connaître une zone · Paiement unique|التعرّف على منطقة · دفعة واحدة
+price.quote|Sur devis|حسب الطلب
+price.request|Demander un devis|طلب عرض سعر
+price.compare|Abonnements de surveillance|اشتراكات المراقبة
+price.subtitle|Surveiller une zone et recevoir des alertes en cas de changement.|راقب منطقة وتلقّ تنبيهات عند حدوث تغيّر.
+price.alerts|Alertes e-mail ou Telegram|تنبيهات بالبريد الإلكتروني أو تيليغرام
+price.q1|Que contient le rapport de site ?|ماذا يتضمن تقرير الموقع؟
+price.a1|Le rapport PDF présente l’historique de votre zone et l’évolution des eaux au fil des saisons et des années. Il ne remplace pas les analyses officielles.|يعرض تقرير PDF تاريخ منطقتك وتغيّر المياه عبر الفصول والسنوات. ولا يحل محل التحاليل الرسمية.
+price.q2|Puis-je commander un rapport sans abonnement ?|هل يمكنني طلب تقرير دون اشتراك؟
+price.a2|Oui. Indiquez la zone et la période qui vous intéressent dans votre demande de devis. Le rapport fait l’objet d’un paiement unique.|نعم. حدّد المنطقة والفترة في طلب عرض السعر. يُدفع ثمن التقرير مرة واحدة.
+price.q3|Comment choisir la taille de ma zone ?|كيف أختار حجم منطقتي؟
+price.a3|Choisissez un carré qui couvre votre site. La longueur maximale de chaque côté dépend de votre formule.|اختر مربعًا يغطي موقعك. يتوقف الحد الأقصى لطول الضلع على باقتك.
+price.q4|Comment vais-je recevoir mes alertes ?|كيف أتلقى التنبيهات؟
+price.a4|Dans les paramètres de votre compte, choisissez l’e-mail ou Telegram. Les offres Pro et Institution permettent d’activer les deux canaux.|اختر البريد الإلكتروني أو تيليغرام في إعدادات حسابك. تتيح باقتا Pro وInstitution تفعيل القناتين معًا.
+price.q5|Puis-je ajouter des zones à mon abonnement ?|هل يمكنني إضافة مناطق إلى اشتراكي؟
+price.a5|Oui, depuis « Mes zones », dans la limite de votre formule. Si vous avez besoin de plus de zones, contactez-nous pour adapter votre abonnement.|نعم، من صفحة «مناطقي» في حدود باقتك. تواصل معنا إذا احتجت إلى مناطق إضافية.
+price.q6|Puis-je changer de formule ou résilier ?|هل يمكنني تغيير الباقة أو إلغاء الاشتراك؟
+price.a6|Vous pouvez résilier depuis votre compte. Pour changer de formule, contactez notre équipe en précisant le nombre et la taille de vos zones.|يمكنك إلغاء الاشتراك من حسابك. لتغيير الباقة، تواصل مع فريقنا وحدّد عدد مناطقك وأحجامها.
+price.recommended|Recommandé|موصى به
+price.features|Fonctionnalités|المزايا
+price.dimensions|Dimensions max. par zone|الأبعاد القصوى لكل منطقة
+price.notifications|Notifications|الإشعارات
+price.archive|Historique|السجل
+price.days|60 jours|60 يوماً
+price.included|Inclus|مشمول
+price.tracking|Suivi par satellite|متابعة بالأقمار الصناعية
+price.custom|Zones personnalisables|مناطق قابلة للتخصيص
+price.expand|Besoin de suivre davantage de zones ?|هل تحتاجون إلى متابعة مناطق أكثر؟
+price.swipe|Faites défiler pour comparer les offres.|مرّر أفقيًا لمقارنة الباقات.
+price.currency|MAD|درهم
+price.period|mois|شهر
 price.month|MAD / mois|درهم / شهر
 price.indicative|Offres indicatives du programme pilote.|عروض استرشادية للبرنامج التجريبي.
 price.unset|Tarif à confirmer|السعر قيد التحديد
@@ -346,13 +432,20 @@ price.export|Export CSV|تصدير CSV
 price.pick|Choisir {plan}|اختيار {plan}
 price.current|Offre actuelle|عرضكم الحالي
 auth.name|Nom complet|الاسم الكامل
-auth.organisation|Exploitation ou organisation|المزرعة أو المؤسسة
+auth.organisation|Organisation|المؤسسة
 auth.email|Adresse e-mail|البريد الإلكتروني
 auth.password|Mot de passe|كلمة المرور
-auth.signup_intro|Créez votre espace de suivi pour votre exploitation.|أنشئوا مساحة لمتابعة مزرعتكم.
-auth.login_intro|Retrouvez vos zones et les bulletins de votre exploitation.|افتحوا مناطقكم ونشرات مزرعتكم.
-auth.existing|Vous avez déjà un compte ?|لديكم حساب؟
-auth.new|Vous découvrez AlgaSat ?|جدد على AlgaSat؟
+auth.register|Inscription|التسجيل
+auth.welcome|Bon retour !|أهلاً بعودتكم!
+auth.login_intro|Connectez-vous à votre espace AlgaSat.|سجّلوا الدخول إلى حسابكم في AlgaSat.
+auth.existing|Déjà un compte ?|لديكم حساب؟
+auth.new|Pas encore de compte ?|ليس لديكم حساب بعد؟
+auth.signin|Se connecter|تسجيل الدخول
+auth.create|Créer mon compte|إنشاء حسابي
+auth.zones|Vos zones de suivi,|مناطق المتابعة
+auth.nearby|à portée de main.|في متناول أيديكم.
+auth.show|Afficher le mot de passe|إظهار كلمة المرور
+auth.hide|Masquer le mot de passe|إخفاء كلمة المرور
 auth.invalid|Vérifiez votre adresse e-mail et votre mot de passe.|تحقّقوا من البريد الإلكتروني وكلمة المرور.
 auth.duplicate|Cette adresse est déjà utilisée.|هذا البريد الإلكتروني مستخدم بالفعل.
 billing.title|Récapitulatif de l’abonnement|ملخص الاشتراك
@@ -370,6 +463,121 @@ billing.renews|Fin de la période en cours|نهاية الفترة الحالي�
 billing.cancel|Résilier l’abonnement|إلغاء الاشتراك
 billing.cancel_detail|La résiliation ferme immédiatement l’accès au suivi de vos zones.|يؤدي الإلغاء إلى إغلاق الوصول إلى متابعة مناطقكم فوراً.
 billing.cancelled|Votre abonnement est résilié.|تم إلغاء اشتراككم.
+library.intro|Retrouvez vos rapports de site et suivez vos demandes.|اطّلع على تقارير المواقع وتابع طلباتك.
+library.all|Tous|الكل
+library.ready|Disponibles|متاحة
+library.search|Rechercher un site|البحث عن موقع
+library.periods|Toutes les périodes|كل الفترات
+library.recent|Plus récents|الأحدث
+library.old|Plus anciens|الأقدم
+library.sort|Trier par date de demande|ترتيب حسب تاريخ الطلب
+library.site|Site|الموقع
+library.period|Période étudiée|فترة الدراسة
+library.date|Date de demande|تاريخ الطلب
+library.status|Statut|الحالة
+library.actions|Actions|الإجراءات
+library.preview|Aperçu du PDF|معاينة التقرير
+library.none|Aucun rapport ne correspond à votre recherche.|لا توجد تقارير مطابقة لبحثك.
+library.plural|rapports|تقارير
+library.single|rapport|تقرير
+dash.reports|Mes rapports|تقاريري
+dash.sites|Rapports de site|تقارير المواقع
+dash.all|Tout voir|عرض الكل
+dash.available|Disponible|متاح
+dash.progress|En préparation|قيد الإعداد
+dash.download|Télécharger le PDF|تحميل ملف PDF
+dash.no_reports|Vos rapports apparaîtront ici dès leur mise en préparation.|ستظهر تقاريرك هنا عند بدء إعدادها.
+dash.priority|Alerte|تنبيه
+zones.intro|Gérez vos zones de surveillance et leurs alertes.|أدر مناطق المراقبة وتنبيهاتها.
+zones.search|Rechercher une zone|البحث عن منطقة
+zones.all|Tous les statuts|كل الحالات
+zones.list|Vue liste|عرض القائمة
+zones.grid|Vue grille|عرض الشبكة
+zones.dimensions|Dimensions|الأبعاد
+zones.state|État actuel|الحالة الحالية
+zones.locate|Localiser sur la carte|تحديد على الخريطة
+zones.none|Aucune zone ne correspond à votre recherche.|لا توجد منطقة مطابقة لبحثك.
+zones.count|zones suivies|مناطق متابَعة
+zones.one|zone suivie|منطقة متابَعة
+zones.failed|Impossible de modifier les alertes. Réessayez.|تعذر تعديل التنبيهات. حاول مجددًا.
+zones.demo|Connectez-vous pour créer ou modifier vos propres zones.|سجّل الدخول لإنشاء مناطقك أو تعديلها.
+dash.title|Tableau de bord|لوحة التحكم
+timeline.intro|Suivez l’évolution de la qualité de l’eau dans vos zones.|تابع تطوّر جودة المياه في مناطقك.
+timeline.recent|Relevés récents|القياسات الأخيرة
+timeline.date|Date|التاريخ
+timeline.state|État|الحالة
+timeline.start|Du|من
+timeline.end|Au|إلى
+timeline.apply|Appliquer|تطبيق
+timeline.prev|Page précédente|الصفحة السابقة
+timeline.next|Page suivante|الصفحة التالية
+timeline.none|Aucun relevé pour ce statut.|لا توجد قياسات لهذه الحالة.
+dash.history|Historique|السجل
+notes.intro|Consultez les bulletins de surveillance de vos zones.|اطّلع على نشرات مراقبة مناطقك.
+notes.recent|Bulletins récents|النشرات الأخيرة
+notes.oldest|Bulletins anciens|النشرات الأقدم
+notes.observation|Observation|الملاحظة
+notes.action|Action recommandée|الإجراء الموصى به
+notes.coverage|Couverture utile|التغطية الصالحة
+notes.history|Voir l’historique|عرض السجل
+notes.empty|Aucun bulletin disponible pour cette sélection.|لا توجد نشرات متاحة لهذا الاختيار.
+notes.month|Mois|الشهر
+notes.map|Localisation de la zone|موقع المنطقة
+notes.high|La chlorophylle dépasse la plage habituelle pour cette période.|يتجاوز الكلوروفيل النطاق المعتاد لهذه الفترة.
+notes.normal|La chlorophylle se situe dans la plage habituelle pour cette période.|يقع الكلوروفيل ضمن النطاق المعتاد لهذه الفترة.
+dash.bulletins|Bulletins|النشرات
+feed.intro|Suivez les alertes de surveillance de vos zones.|تابع تنبيهات المراقبة في مناطقك.
+feed.active|Alertes actives|تنبيهات نشطة
+feed.watches|Vigilances|حالات يقظة
+feed.closed|Alertes résolues|تنبيهات منتهية
+feed.resolved|Résolue|منتهية
+feed.recent|Alertes récentes|التنبيهات الأخيرة
+feed.older|Alertes anciennes|التنبيهات الأقدم
+feed.title|Chlorophylle-a élevée|ارتفاع الكلوروفيل أ
+feed.monitor|Chlorophylle-a à surveiller|الكلوروفيل أ قيد المراقبة
+feed.back|Retour à la normale|عودة إلى الوضع الطبيعي
+feed.threshold|Seuil saisonnier dépassé|تجاوز العتبة الموسمية
+feed.above|La chlorophylle-a dépasse la plage saisonnière habituelle pour cette zone.|يتجاوز الكلوروفيل أ النطاق الموسمي المعتاد لهذه المنطقة.
+feed.check|Une variation du niveau de chlorophylle-a a été signalée pour cette zone.|رُصد تغيّر في مستوى الكلوروفيل أ في هذه المنطقة.
+feed.cleared|Une observation ultérieure a confirmé le retour à la normale.|أكد رصد لاحق عودة الوضع إلى طبيعته.
+feed.bulletin|Voir le bulletin|عرض النشرة
+feed.mark|Marquer comme lue|وضع علامة مقروء
+feed.read|Lue|مقروءة
+feed.empty|Aucune alerte pour cette sélection.|لا توجد تنبيهات لهذا الاختيار.
+dash.alerts|Alertes|التنبيهات
+dash.settings|Paramètres|الإعدادات
+prefs.intro|Gérez votre compte et vos préférences de surveillance.|أدر حسابك وتفضيلات المراقبة.
+prefs.profile|Mon profil|ملفي الشخصي
+prefs.notifications|Notifications|الإشعارات
+prefs.subscription|Abonnement|الاشتراك
+prefs.security|Sécurité|الأمان
+prefs.personal|Informations personnelles|المعلومات الشخصية
+prefs.photo|Modifier la photo|تغيير الصورة
+prefs.photo_error|Choisissez une image JPEG, PNG ou WebP de 5 Mo et 20 mégapixels maximum.|اختر صورة JPEG أو PNG أو WebP بحجم أقصاه 5 ميغابايت و20 ميغابكسل.
+prefs.first|Prénom|الاسم الشخصي
+prefs.last|Nom|الاسم العائلي
+prefs.email|Adresse e-mail|البريد الإلكتروني
+prefs.org|Organisation|المؤسسة
+prefs.options|Préférences|التفضيلات
+prefs.lang|Langue|اللغة
+prefs.time|Fuseau horaire|المنطقة الزمنية
+prefs.region|Région de surveillance|منطقة المراقبة
+prefs.save|Enregistrer les modifications|حفظ التغييرات
+dash.plan|Offre {plan}|عرض {plan}
+dash.usage|{count} zones sur {limit}|{count} من {limit} مناطق
+dash.single|1 zone sur {limit}|منطقة واحدة من {limit}
+dash.souss|Souss-Massa, Maroc|سوس ماسة، المغرب
+dash.morocco|Maroc|المغرب
+dash.demo|Données de démonstration|بيانات تجريبية
+dash.updated|Dernière mise à jour le|آخر تحديث في
+dash.latest|Dernière observation le|آخر رصد في
+dash.quality|Qualité|الجودة
+dash.days|{count} j|{count} ي
+dash.chl|Chlorophylle-a|الكلوروفيل أ
+dash.noalerts|Aucune alerte active|لا توجد تنبيهات نشطة
+dash.planmap|Plan|خريطة
+dash.menu|Menu|القائمة
+action.close|Fermer|إغلاق
 dash.intro|Vérifiez les dernières observations de vos zones.|تحقّقوا من أحدث أرصاد مناطقكم.
 dash.empty|Ajoutez votre première zone|أضيفوا منطقتكم الأولى
 dash.empty_detail|Placez un repère au large de votre exploitation ou saisissez ses coordonnées GPS.|ضعوا علامة قبالة مزرعتكم أو أدخلوا إحداثياتها.

@@ -1,0 +1,54 @@
+{% extends "bulletins.html" %}
+{% load static ui %}
+{% block title %}{% t "dash.alerts" %} · AlgaSat{% endblock %}
+{% block head %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/alerts.css' %}">{% endblock %}
+{% block archive_heading %}
+  <div class="dash-heading">
+    <div><h1>{% t 'dash.alerts' %}</h1><p>{% t 'feed.intro' %}</p></div>
+  </div>
+  <div class="alert-totals">
+    <div class="signal-priority">
+      <span>{% include 'parts/icon.html' with icon='watch' %}</span>
+      <div>{% t 'feed.active' %}<strong>{{ counts.priority }}</strong></div>
+    </div>
+    <div class="signal-watch">
+      <span><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M1 12Q12 -4 23 12Q12 28 1 12Z"/><circle cx="12" cy="12" r="3.5"/></svg></span>
+      <div>{% t 'feed.watches' %}<strong>{{ counts.watch }}</strong></div>
+    </div>
+    <div class="signal-normal">
+      <span>{% include 'parts/icon.html' with icon='normal' %}</span>
+      <div>{% t 'feed.closed' %}<strong>{{ counts.normal }}</strong></div>
+    </div>
+  </div>
+{% endblock %}
+{% block archive_list_title %}{% if oldest %}{% t 'feed.older' %}{% else %}{% t 'feed.recent' %}{% endif %}{% endblock %}
+{% block preview_header %}
+  <header>
+    <div>
+      <h2>{% t selected.title %} <span class="signal">{% t selected.label %}</span></h2>
+      <bdi>{{ selected.zone.name }}</bdi> · {{ selected.date|date:"j F Y" }}
+    </div>
+  </header>
+{% endblock %}
+{% block preview_notice %}
+  <div class="alert-notice">
+    {% if selected.status == 'normal' %}{% include 'parts/icon.html' with icon='normal' %}{% else %}{% include 'parts/icon.html' with icon='watch' %}{% endif %}
+    <div><h3>{% t selected.message %}</h3><p>{% t selected.detail %}</p></div>
+  </div>
+{% endblock %}
+{% block preview_body %}
+  <aside>
+    {% include 'parts/icon.html' with icon='clipboard' %}
+    <div><h3>{% t 'notes.action' %}</h3><p>{% t selected.action %}</p></div>
+  </aside>
+  <div class="alert-actions">
+    {% if selected.has_bulletin %}
+    <a class="btn" href="{{ bulletins_url }}?month={{ selected.date|date:'Y-m' }}&amp;item={{ selected.key }}#preview">{% include 'parts/icon.html' with icon='report' %}{% t 'feed.bulletin' %}</a>
+    {% endif %}
+    <form method="post">{% csrf_token %}
+      <button class="btn outline" name="read" value="{{ selected.key }}" {% if selected.alert_read %}disabled{% endif %}>
+        {% include 'parts/icon.html' with icon='check' %}{% if selected.alert_read %}{% t 'feed.read' %}{% else %}{% t 'feed.mark' %}{% endif %}
+      </button>
+    </form>
+  </div>
+{% endblock %}

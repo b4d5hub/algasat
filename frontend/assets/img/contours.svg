@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="340" viewBox="0 0 900 340">
+<g fill="none" stroke="#88a956" opacity=".35">
+<path id="line" d="M0 350C70 230 119 336 185 239S358 230 416 137 588 148 647 58 791 61 912 1"/>
+<use href="#line" x="97" y="28"/><use href="#line" x="235" y="39"/><use href="#line" x="386" y="65"/>
+</g></svg>

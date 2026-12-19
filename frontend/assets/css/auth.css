@@ -1,0 +1,98 @@
+/* Shared account access layout, sized against the 1536px desktop mockups. */
+.access {
+  --pine: #033b2a;
+  --border: #8eb49b;
+  --unit: clamp(16px, 1.37vw, 22px);
+  width: min(89.25%, 1420px);
+  margin: clamp(28px, 2.7vw, 44px) auto;
+  display: grid;
+  grid-template-columns: minmax(0, 731fr) minmax(0, 569fr);
+  gap: 5.1%;
+  font-size: var(--unit);
+  line-height: 1.25;
+  color: #101211;
+}
+.access-coast {
+  position: relative;
+  display: flex;
+  justify-content: end;
+  flex-direction: column;
+  padding: 5.9%;
+  min-height: min(43.1vw, 686px);
+  border-radius: clamp(18px, 2vw, 32px);
+  background: linear-gradient(transparent 46%, #00281e88), #043b31 url("../img/coastal/auth-coast.png") center/cover;
+  color: white;
+}
+.access-coast svg { position: absolute; width: 14.2%; left: 41.7%; top: 37.6%; color: #e2ff56; }
+.access-coast p { color: #e2ff56; font-weight: 800; font-size: .95em; text-transform: uppercase; letter-spacing: .055em; margin-bottom: .65em; }
+.access-coast strong { font-size: clamp(30px, 3.1vw, 50px); line-height: 1.04; font-weight: 900; letter-spacing: -.025em; }
+.access-panel { align-self: center; }
+.access-tabs { display: flex; gap: 1.25em; border-bottom: 1px solid var(--border); }
+.access-tabs a { font-size: 1.34em; color: #505761; padding: .05em .39em .63em; text-decoration: none; position: relative; }
+.access-tabs a:hover { color: var(--pine); }
+.access-tabs [aria-current] { color: var(--pine); font-weight: 850; }
+.access-tabs [aria-current]::after { content: ""; position: absolute; inset: auto 0 -1px; height: 5px; background: currentColor; border-radius: 3px; }
+.access h1 { margin-top: .72em; font: 950 3em/1.05 var(--body); letter-spacing: -.035em; color: var(--pine); }
+.access h1 + p { margin-top: .22em; font-size: 1.16em; color: #454d58; }
+.access form { display: grid; margin-top: 1.56em; gap: 1.1em; }
+.access .field { gap: .5em; }
+.access .field label { font: 700 1em/1.2 var(--body); letter-spacing: -.01em; }
+.access-input { position: relative; display: flex; align-items: center; }
+.access-input > svg { position: absolute; inset-inline-start: 1em; width: 1.3em; height: 1.3em; pointer-events: none; }
+.access .field .access-input input {
+  height: 2.4em; padding: 0 3.35em; font-size: 1em;
+  border-radius: .5em; border-color: var(--border);
+}
+.access .field input[aria-invalid=true] { border-color: var(--error); }
+.access-input input::placeholder { color: #464d56; opacity: 1; }
+.access-input input[type=password]::placeholder { letter-spacing: .15em; }
+.access-input [data-password] {
+  position: absolute; inset-inline-end: 0; height: 100%; width: max(44px, 3em);
+  border: none; background: transparent; color: #343a39; border-radius: .5em;
+}
+.access-input button svg { width: 1.3em; display: block; margin: auto; }
+.access-input input[type=password] + button .slash { display: none; }
+.access form > .btn {
+  width: 100%; font: 800 1.2em/1.2 var(--body); letter-spacing: -.015em;
+  padding: .64em; margin-top: .67em; border: 0; border-radius: .4em; background: var(--pine); gap: .5em;
+}
+.access form > .btn:hover { background: #075840; }
+.access-switch { margin-top: 1.25em; text-align: center; color: #414953; }
+.access-switch a { color: var(--pine); font-weight: 850; margin-inline-start: .4em; text-decoration: none; }
+.access-switch a:hover { text-decoration: underline; }
+.registration h1 { font-size: 2.5em; margin-top: .48em; }
+.registration form { margin-top: .85em; gap: .61em; }
+.registration .field { gap: .39em; }
+.registration .field label { font-size: 1.12em; font-weight: 850; }
+.registration form > .btn { margin-top: .5em; padding: .53em; }
+.registration .access-switch { margin-top: .7em; }
+[dir=rtl] .access { --body: var(--arabic); }
+[dir=rtl] .access :is(strong, p, label, h1) { line-height: 1.5; letter-spacing: normal; }
+[dir=rtl] .access-tabs { gap: .6em; font-size: .89em; }
+@media (min-width: 1001px) {
+  .end .frame { width: min(92.5%, 1420px); font-size: clamp(15px,1.33vw,21px); }
+  .end .frame>div { padding-block: 1.3em; }
+  .end .frame>div+div { padding-block: .96em 2.2em; }
+  .end .signature strong { font-size: 2.15em; }
+  .end .signature img { width: 3.6em; height: 3.6em; }
+}
+@media (max-width: 1000px) {
+  .access { width: 92%; grid-template-columns: 1fr 1fr; gap: 4%; }
+  .access h1 { font-size: 2.4em; }
+  .access-coast { min-height: 440px; }
+}
+@media (max-width: 760px) {
+  .access { grid-template-columns: minmax(0, 1fr); width: min(calc(100% - 40px), 510px); gap: 28px; }
+  .access-panel { grid-row: 1; }
+  .access-coast { min-height: 180px; background-position: 50% 58%; }
+  .access-coast strong { font-size: 26px; }
+  .access-coast p { font-size: 12px; }
+  .access-coast svg { left: 75%; top: 22%; }
+  .access-tabs { gap: .65em; }
+  .access-tabs a { font-size: 1.17em; }
+  .access h1 { font-size: 2.15em; }
+  .access h1 + p { font-size: 1em; }
+  .access form { gap: 1em; }
+  .access .field label { font-size: 1em; }
+  .access form > .btn { margin-top: .25em; }
+}

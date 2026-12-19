@@ -1,0 +1,82 @@
+{% extends "dashboard.html" %}
+{% load static ui %}
+{% block title %}{% t 'dash.reports' %} · AlgaSat{% endblock %}
+{% block head %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/reports.css' %}">{% endblock %}
+{% block content %}
+<div class="desk library">
+  <div class="dash-heading">
+    <div>
+      <h1>{% t 'dash.reports' %}</h1>
+      <p>{% t 'library.intro' %}</p>
+    </div>
+    <a class="btn" href="{% url 'contact' %}?service=report">{% include 'parts/icon.html' with icon='plus' %}{% t 'co.ask' %}</a>
+  </div>
+  <div class="states" role="group" aria-label="{% t 'library.status' %}">
+    <button data-state="all" aria-pressed="true">{% t 'library.all' %} <b>{{ reports|length }}</b></button>
+    <button data-state="ready" aria-pressed="false">{% t 'library.ready' %} <b>{{ available }}</b></button>
+    <button data-state="pending" aria-pressed="false">{% t 'dash.progress' %} <b>{{ pending }}</b></button>
+  </div>
+  <div class="filters">
+    <label>{% include 'parts/icon.html' with icon='search' %}
+      <input type="search" placeholder="{% t 'library.search' %}" aria-label="{% t 'library.search' %}">
+    </label>
+    <label>
+      <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M7 3v4m10-4v4"/></svg>
+      <select id="period" aria-label="{% t 'library.period' %}">
+        <option value="">{% t 'library.periods' %}</option>
+        {% for period in periods %}<option>{{ period }}</option>{% endfor %}
+      </select><i></i>
+    </label>
+    <label>
+      <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3v18m-3-3 3 3 3-3M11 5h10m-10 5h7m-7 5h4"/></svg>
+      <select id="sort" aria-label="{% t 'library.sort' %}">
+        <option value="desc">{% t 'library.recent' %}</option>
+        <option value="asc">{% t 'library.old' %}</option>
+      </select><i></i>
+    </label>
+  </div>
+  <div class="records">
+    <table aria-label="{% t 'dash.reports' %}">
+      <thead><tr>
+        <th scope="col">{% t 'library.site' %}</th>
+        <th scope="col">{% t 'library.period' %}</th>
+        <th scope="col">{% t 'library.date' %}</th>
+        <th scope="col">{% t 'library.status' %}</th>
+        <th scope="col">{% t 'library.actions' %}</th>
+      </tr></thead>
+      <tbody>
+        {% for report in reports %}
+        <tr data-status="{% if report.pdf %}ready{% else %}pending{% endif %}" data-period="{{ report.period }}">
+          <th scope="row"><div>
+            {% if demo %}<span class="thumbnail tile-{{ report.tile }}" aria-hidden="true"></span>
+            {% elif report.thumbnail %}<img class="thumbnail" src="{% url 'report_thumbnail' report.pk %}" alt="" loading="lazy">
+            {% else %}{% include 'parts/icon.html' with icon='report' %}{% endif %}
+            <bdi>{{ report.site }}</bdi>
+          </div></th>
+          <td data-label="{% t 'library.period' %}"><bdi>{{ report.period|default:"—" }}</bdi></td>
+          <td data-label="{% t 'library.date' %}">{{ report.date|date:"j N Y" }}</td>
+          {% if report.pdf %}
+          <td><span class="ready">{% t 'dash.available' %}</span></td>
+          <td><div class="file-actions">
+            <a target="_blank" rel="noopener" aria-label="{% t 'library.preview' %} · {{ report.site }}" href="{% if demo %}{% static report.pdf %}{% else %}{% url 'preview_report' report.pk %}{% endif %}">
+              <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12Q12 -3 23 12Q12 27 1 12Z"/><circle cx="12" cy="12" r="4"/></svg>
+            </a>
+            <a download aria-label="{% t 'dash.download' %} · {{ report.site }}" href="{% if demo %}{% static report.pdf %}{% else %}{% url 'download_report' report.pk %}{% endif %}">{% include 'parts/icon.html' with icon='download' %}</a>
+          </div></td>
+          {% else %}
+          <td><span class="pending">{% t 'dash.progress' %}</span></td>
+          <td><div class="file-actions"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l5 3"/></svg></div></td>
+          {% endif %}
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    <p id="empty"{% if reports %} hidden{% endif %}>{% if reports %}{% t 'library.none' %}{% else %}{% t 'dash.no_reports' %}{% endif %}</p>
+  </div>
+  <div class="library-meta">
+    <output data-single="{% t 'library.single' %}" data-plural="{% t 'library.plural' %}">{{ reports|length }} {% t 'library.plural' %}</output>
+    {% if demo %}<span>{% t 'dash.demo' %}</span>{% endif %}
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}{{ block.super }}<script defer src="{% static 'js/reports.js' %}"></script>{% endblock %}

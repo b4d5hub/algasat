@@ -1,36 +1,65 @@
-{% extends "base.html" %}
+{% extends "marketing.html" %}
 {% load static ui %}
-{% block title %}AlgaSat · {% t 'saas.headline' %}{% endblock %}
-{% block body_class %}marketing{% endblock %}
-{% block head %}{% include 'parts/map_head.html' %}<link rel="stylesheet" href="{% static 'css/home.css' %}?v=20261208-interactive"><link rel="stylesheet" href="{% static 'css/interactive.css' %}?v=20261208-interactive">{% endblock %}
+{% block title %}AlgaSat · {% t 'co.title' %}{% endblock %}
+{% block head %}{% include 'parts/map_head.html' %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/interactive.css' %}?v=coast1">{% endblock %}
 {% block content %}
-<section class="product-hero"><div class="landing-wrap hero-grid">
-  <div class="hero-copy"><p class="eyebrow">{% t 'saas.pilot' %} · {% t 'home.coast' %}</p><h1>{% t 'saas.headline' %}</h1><p class="hero-intro">{% t 'saas.intro' %}</p><div class="actions"><a class="btn lime" href="#explore">{% t 'saas.try' %}{% include 'parts/icon.html' with icon='arrow' %}</a><a class="hero-link" href="{% url 'contact' %}">{% t 'saas.join' %}</a></div><p class="hero-limit">{% t 'saas.lab' %}</p></div>
-  <div class="hero-signal"><span class="signal-orbit"></span><span>{% t 'explorer.hero_signal' %}</span><a href="#sample-bulletin">{% t 'saas.show_bulletin' %} ↗</a></div>
-  <span class="hero-image-label">{% t 'explorer.illustration' %}</span>
-</div></section>
-<section class="explore-section" id="explore"><div class="landing-wrap"><header class="section-heading"><p class="eyebrow">01 · {% t 'saas.try' %}</p><h2>{% t 'saas.map_title' %}</h2><p>{% t 'saas.map_intro' %}</p></header>
-  {% include 'parts/landing_map.html' %}
-  <p class="map-note">{% t 'explorer.map_note' %}</p></div>
-</section>
-<section class="landing-wrap signal-strip"><div>{% include 'parts/icon.html' with icon='map' %}<strong>Souss-Massa</strong><span>{% t 'home.coast' %}</span></div><div>{% include 'parts/icon.html' with icon='activity' %}<strong>{% t 'zone.chlorophyll' %}</strong><span>{% t 'zone.normal' %}</span></div><div>{% include 'parts/icon.html' with icon='bell' %}<strong>{% t 'explorer.bulletins' %}</strong><span>Français · العربية</span></div><div>{% include 'parts/icon.html' with icon='layers' %}<strong>{% t 'saas.pilot' %}</strong><span>{% t 'explorer.field' %}</span></div></section>
-<section class="landing-wrap bulletin-story"><div class="story-copy"><p class="eyebrow">{% t 'explorer.signal' %}</p><h2>{% t 'explorer.story_title' %}</h2><p>{% t 'explorer.story_text' %}</p><figure><img src="{% static 'img/coastal/field-sampling.png' %}" alt="{% t 'explorer.field_alt' %}" width="1536" height="1024" loading="lazy"><figcaption>{% t 'explorer.illustration' %}</figcaption></figure></div>  <div class="product-window" id="sample-bulletin" tabindex="-1">
-    <div class="window-bar"><span class="window-brand">{% include 'parts/icon.html' with icon='satellite' %} AlgaSat</span><span>{% t 'zone.bulletin' %}</span></div>
-    <div class="bulletin-preview"><p class="sample-label">{% t 'saas.sample' %}</p><h2>{% t 'saas.sample_zone' %}</h2><div class="reading-status status-watch">{% include 'parts/status.html' with status='watch' %}</div>
-      <dl class="preview-metrics"><div><dt>{% t 'zone.chlorophyll' %}</dt><dd><bdi>1,8×</bdi><small>{% t 'zone.normal' %}</small></dd></div><div><dt>{% t 'zone.quality' %}</dt><dd><bdi>92 %</bdi></dd></div></dl>
-      <div class="real-bulletin">{% include 'parts/bulletin_body.html' with last=sample expanded=True %}</div>
-      <p class="sample-footnote"><bdi>{{ sample.date|date:'d/m/Y' }}</bdi> · {% t 'saas.example' %}</p>
+<div class="coast">
+  <section class="bay">
+    <div class="frame">
+      <strong>{% t 'co.tag' %}</strong>
+      <h1>{% t 'co.title' %}</h1>
+      <p>{% t 'co.intro' %}</p>
+      <div class="choices">
+        <a class="btn" href="#explore" data-service="report">{% t 'co.report' %}{% include 'parts/icon.html' with icon='arrow' %}</a>
+        <a class="btn" href="#explore" data-service="monitor">{% t 'co.monitor' %}{% include 'parts/icon.html' with icon='arrow' %}</a>
+      </div>
     </div>
-  </div></section>
-<section class="workflow-section"><div class="landing-wrap"><h2>{% t 'saas.workflow' %}</h2><ol class="workflow-grid"><li><span>01</span><h3>{% t 'saas.step1' %}</h3><p>{% t 'saas.step1_text' %}</p></li><li><span>02</span><h3>{% t 'saas.step2' %}</h3><p>{% t 'saas.step2_text' %}</p></li><li><span>03</span><h3>{% t 'saas.step3' %}</h3><p>{% t 'saas.step3_text' %}</p></li></ol></div></section>
-<section class="landing-wrap landing-section product-cards-section" id="features"><header class="section-heading"><p class="eyebrow">02 · AlgaSat</p><h2>{% t 'saas.product_title' %}</h2><p>{% t 'saas.product_intro' %}</p></header><div class="product-cards">
-  <article class="product-feature"><div><p class="eyebrow">{% t 'nav.dashboard' %}</p><h3>{% t 'saas.feature1' %}</h3><p>{% t 'saas.feature1_text' %}</p><a class="inline-link" href="#explore">{% t 'saas.try' %}{% include 'parts/icon.html' with icon='arrow' %}</a></div><figure><a href="{% static 'img/product/dashboard-'|add:lang|add:'.png' %}" target="_blank" rel="noopener"><img src="{% static 'img/product/dashboard-'|add:lang|add:'.png' %}" width="1200" height="680" alt="{% t 'saas.screenshot1' %}" loading="lazy"></a><figcaption>{% t 'saas.sample' %} · {% t 'saas.fullscreen' %}</figcaption></figure></article>
-  <article class="product-feature reverse"><div><p class="eyebrow">{% t 'zone.history' %}</p><h3>{% t 'saas.feature2' %}</h3><p>{% t 'saas.feature2_text' %}</p><a class="inline-link" href="#pricing">{% t 'home.plan_cta' %}{% include 'parts/icon.html' with icon='arrow' %}</a></div><figure><a href="{% static 'img/product/history-'|add:lang|add:'.png' %}" target="_blank" rel="noopener"><img src="{% static 'img/product/history-'|add:lang|add:'.png' %}" width="1200" height="680" alt="{% t 'saas.screenshot2' %}" loading="lazy"></a><figcaption>{% t 'saas.sample' %} · {% t 'saas.fullscreen' %}</figcaption></figure></article>
-  <article class="product-feature"><div><p class="eyebrow">{% t 'setup.channels' %}</p><h3>{% t 'saas.feature3' %}</h3><p>{% t 'saas.feature3_text' %}</p><a class="inline-link" href="{% url 'contact' %}">{% t 'saas.join' %}{% include 'parts/icon.html' with icon='arrow' %}</a></div><figure><a href="{% static 'img/product/alerts-'|add:lang|add:'.png' %}" target="_blank" rel="noopener"><img src="{% static 'img/product/alerts-'|add:lang|add:'.png' %}" width="1200" height="680" alt="{% t 'saas.screenshot3' %}" loading="lazy"></a><figcaption>{% t 'saas.sample' %} · {% t 'saas.fullscreen' %}</figcaption></figure></article>
-</div></section>
-<section class="pilot-section" id="pilot"><div class="landing-wrap pilot-grid"><div><p class="eyebrow">{% t 'saas.pilot' %}</p><h2>{% t 'saas.proof_title' %}</h2><p>{% t 'saas.proof_text' %}</p><img src="{% static 'img/oyster-beds.jpg' %}" alt="{% t 'site.growers_image' %}" width="1200" height="800" loading="lazy"></div><dl class="proof-list"><div><dt>{% t 'saas.source' %}</dt><dd>{% t 'saas.source_text' %} <a href="https://marine.copernicus.eu/">Copernicus Marine</a></dd></div><div><dt>{% t 'saas.frequency' %}</dt><dd>{% t 'saas.frequency_text' %}</dd></div><div><dt>{% t 'saas.status' %}</dt><dd>{% t 'saas.status_text' %}</dd></div></dl></div></section>
-<section class="landing-wrap landing-section" id="pricing"><header class="section-heading"><p class="eyebrow">{% t 'nav.pricing' %}</p><h2>{% t 'saas.pricing' %}</h2><p>{% t 'saas.pricing_note' %}</p></header><div class="plans">{% for plan in plans %}<article class="surface plan {% if plan.key == 'pro' %}featured{% endif %}"><h3>{{ plan.name }}</h3><p class="price"><strong><bdi>{{ plan.price|money }}</bdi></strong> {% t 'price.month' %}</p>{% include 'parts/plan_spec.html' %}<a class="btn {% if plan.key != 'pro' %}quiet{% endif %}" href="{% url 'contact' %}?offer={{ plan.key }}">{% if plan.key == 'institution' %}{% t 'saas.institution' %}{% else %}{% t 'saas.join' %}{% endif %}{% include 'parts/icon.html' with icon='arrow' %}</a></article>{% endfor %}</div></section>
-<section class="faq-section"><div class="landing-wrap faq-grid"><div><p class="eyebrow">{% t 'landing.faq_label' %}</p><h2>{% t 'landing.questions' %}</h2><a class="inline-link" href="{% url 'contact' %}">{% t 'nav.contact' %}{% include 'parts/icon.html' with icon='arrow' %}</a></div><div class="faq-list"><details><summary>{% t 'landing.faq1' %}</summary><p>{% t 'landing.answer1' %}</p></details><details><summary>{% t 'saas.faq_frequency' %}</summary><p>{% t 'saas.frequency_text' %}</p></details><details><summary>{% t 'landing.faq4' %}</summary><p>{% t 'saas.lab' %}</p></details><details><summary>{% t 'saas.faq_pilot' %}</summary><p>{% t 'saas.faq_pilot_answer' %}</p></details></div></div></section>
-<section class="final-cta"><div class="landing-wrap"><div><p class="eyebrow">{% t 'home.coast' %}</p><h2>{% t 'saas.final_title' %}</h2><p>{% t 'saas.final_text' %}</p></div><a class="btn lime" href="{% url 'contact' %}">{% t 'saas.join' %}{% include 'parts/icon.html' with icon='arrow' %}</a></div></section>
+  </section>
+  <section class="frame needs">
+    <h2>{% t 'co.need' %}</h2>
+    <div class="services">
+      <article id="report">
+        <img src="{% static 'img/coastal/report.png' %}" alt="">
+        <strong>{% t 'co.once' %}</strong>
+        <h3>{% t 'co.report' %}</h3>
+        <p>{% t 'co.history' %}</p>
+        <a class="btn" href="#explore" data-service="report">{% t 'co.ask' %}{% include 'parts/icon.html' with icon='arrow' %}</a>
+      </article>
+      <article>
+        <div class="monitor-shot">
+          <img src="{% static 'img/product/' %}dashboard-{{ lang }}.png" alt="">
+          <span>{% if lang == 'ar' %}انتباه · تيفنيت{% else %}Vigilance · Tifnit{% endif %}</span>
+        </div>
+        <strong>{% t 'co.subscribe' %}</strong>
+        <h3>{% t 'co.monitor' %}</h3>
+        <p>{% t 'co.alert' %}</p>
+        <a class="btn" href="{% url 'pricing' %}">{% t 'co.plans' %}{% include 'parts/icon.html' with icon='arrow' %}</a>
+      </article>
+    </div>
+  </section>
+  <section class="explore" id="explore">
+    <div class="frame">
+      <h2>{% t 'co.where' %}</h2>
+      {% include 'parts/landing_map.html' %}
+    </div>
+  </section>
+  <section class="frame audience" aria-labelledby="who">
+    <div class="rail-head">
+      <h2 id="who">{% t 'co.who' %}</h2>
+      <button type="button" aria-label="{% t 'co.prev' %}">{% include 'parts/icon.html' with icon='arrow' %}</button>
+      <button type="button" aria-label="{% t 'co.forward' %}">{% include 'parts/icon.html' with icon='arrow' %}</button>
+    </div>
+    <div class="rail" tabindex="0">
+      {% for sector in sectors %}<h3 id="sector-{{ forloop.counter }}" class="sector s{{ forloop.counter }}">{% t sector %}</h3>{% endfor %}
+    </div>
+    <div class="dots">
+      {% for sector in sectors %}<button type="button" aria-label="{% t sector %}"></button>{% endfor %}
+    </div>
+  </section>
+</div>
 {% endblock %}
-{% block scripts %}<script defer src="{% static 'vendor/leaflet.js' %}"></script><script defer src="{% static 'js/landing-map.js' %}?v=20261208-interactive"></script><script defer src="{% static 'js/home.js' %}?v=20261208-interactive"></script>{% endblock %}
+{% block scripts %}
+<script defer src="{% static 'vendor/leaflet.js' %}"></script>
+<script defer src="{% static 'js/landing-map.js' %}?v=coast1"></script>
+<script defer src="{% static 'js/home.js' %}?v=coast1"></script>
+{% endblock %}

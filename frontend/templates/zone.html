@@ -45,7 +45,7 @@
     </section>
     {% endif %}
   </div>
-  <details class="danger"><summary>{% t "zone.delete" %}</summary>
+  <details class="danger" id="delete-zone"><summary>{% t "zone.delete" %}</summary>
     <form method="post" action="{% url 'zone_delete' zone.pk %}" class="stack">{% csrf_token %}<p>{% t "zone.delete_detail" %}</p><button type="submit" class="btn destructive">{% t "zone.delete" %}</button></form>
   </details>
 </div>

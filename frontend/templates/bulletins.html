@@ -1,0 +1,98 @@
+{% extends "dashboard.html" %}
+{% load static ui %}
+{% block title %}{% t 'dash.bulletins' %} · AlgaSat{% endblock %}
+{% block head %}{{ block.super }}
+<link rel="stylesheet" href="{% static 'css/reports.css' %}">
+<link rel="stylesheet" href="{% static 'css/bulletins.css' %}">
+{% endblock %}
+{% block content %}
+<div class="desk archive{% if alerts %} alert-feed{% endif %}">
+  {% block archive_heading %}
+  <div class="dash-heading">
+    <div><h1>{% t 'dash.bulletins' %}</h1><p>{% t 'notes.intro' %}</p></div>
+  </div>
+  {% endblock %}
+  <form class="filters" method="get">
+    <label>{% include 'parts/icon.html' with icon='search' %}
+      <input name="q" type="search" value="{{ request.GET.q }}" placeholder="{% t 'zones.search' %}" aria-label="{% t 'zones.search' %}">
+    </label>
+    {% if not alerts %}<label>
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M7 3v4m10-4v4"/></svg>
+      <select name="month" aria-label="{% t 'notes.month' %}">
+        <option value="">{% t 'library.periods' %}</option>
+        {% for key,label in months %}<option value="{{ key }}"{% if key == month %} selected{% endif %}>{{ label }}</option>{% endfor %}
+      </select><i></i>
+    </label>{% endif %}
+    <label>
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h20l-8 10v6l-4 2v-8z"/></svg>
+      <select name="status" aria-label="{% t 'timeline.state' %}">
+        <option value="">{% t 'zones.all' %}</option>
+        {% for key,label in labels.items %}<option value="{{ key }}"{% if key == status %} selected{% endif %}>{% t label %}</option>{% endfor %}
+      </select><i></i>
+    </label>
+    {% if oldest %}<input type="hidden" name="order" value="asc">{% endif %}
+    <noscript><button>{% t 'timeline.apply' %}</button></noscript>
+  </form>
+  {% if selected %}
+  <div class="archive-grid">
+    <section class="panel note-list">
+      <header>
+        <h2>{% block archive_list_title %}{% if oldest %}{% t 'notes.oldest' %}{% else %}{% t 'notes.recent' %}{% endif %}{% endblock %}</h2>
+        <a aria-label="{% t 'library.sort' %}" href="{% if oldest %}{% querystring order=None page=None item=None %}{% else %}{% querystring order='asc' page=None item=None %}{% endif %}">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 3v18m-3-3 3 3 3-3M11 5h10m-10 5h7m-7 5h4"/></svg>
+        </a>
+      </header>
+      {% for note in page %}
+      <a class="note signal-{{ note.status }}" href="{% querystring item=note.key %}#preview"{% if note.key == selected.key %} aria-current="true"{% endif %}>
+        {% include 'parts/icon.html' with icon='report' %}
+        <div><strong dir="auto">{{ note.zone.name }}</strong>{{ note.date|date:"j N Y" }}</div>
+        <span class="signal">{% t note.label %}</span>
+      </a>
+      {% endfor %}
+      <footer>
+        <bdi>{{ page.number }} / {{ page.paginator.num_pages }}</bdi>
+        <a aria-label="{% t 'timeline.prev' %}" {% if page.has_previous %}href="{% querystring page=page.previous_page_number item=None %}"{% else %}aria-disabled="true"{% endif %}><i></i></a>
+        <a aria-label="{% t 'timeline.next' %}" {% if page.has_next %}href="{% querystring page=page.next_page_number item=None %}"{% else %}aria-disabled="true"{% endif %}><i></i></a>
+      </footer>
+    </section>
+    <article class="panel preview signal-{{ selected.status }}" id="preview">
+      {% block preview_header %}
+      <header>
+        <div>
+          <h2><bdi>{{ selected.zone.name }}</bdi> <span class="signal">{% t selected.label %}</span></h2>
+          {{ selected.date|date:"j F Y" }}
+        </div>
+        <a class="pdf" href="?pdf={{ selected.key }}">{% include 'parts/icon.html' with icon='download' %}{% t 'dash.download' %}</a>
+      </header>
+      {% endblock %}
+      <div class="note-map" aria-label="{% t 'notes.map' %}" role="img">
+        {% if demo %}<span>{% include 'parts/icon.html' with icon='pin' %}</span>{% else %}
+        <div id="site-map" dir="ltr"></div>
+        <small>{% t 'notes.map' %}</small>
+        {{ note_geo|json_script:"note-geo" }}
+        {% endif %}
+      </div>
+      {% block preview_notice %}{% endblock %}
+      <dl>
+        <div><dt>{% t 'dash.chl' %}</dt><dd><bdi>{{ selected.chlorophyll|decimal }} mg/m³</bdi></dd></div>
+        <div><dt>{% t 'home.chart_band' %}</dt><dd>{% if selected.lower != None and selected.upper != None %}<bdi>{{ selected.lower|decimal }} – {{ selected.upper|decimal }} mg/m³</bdi>{% else %}—{% endif %}</dd></div>
+        <div><dt>{% t 'notes.coverage' %}</dt><dd>{{ selected.quality|percent|cut:"%" }} %</dd></div>
+      </dl>
+      {% block preview_body %}
+      <h3>{% t 'notes.observation' %}</h3>
+      <p dir="auto">{{ selected.text }}</p>
+      <aside>
+        {% include 'parts/icon.html' with icon='clipboard' %}
+        <div><h3>{% t 'notes.action' %}</h3><p>{{ selected.advice }}</p></div>
+      </aside>
+      {% if active_plan.history %}<a class="view-history" href="{{ history_url }}?zone={{ selected.zone.pk }}&amp;days=60">{% t 'notes.history' %} {% include 'parts/icon.html' with icon='arrow' %}</a>{% endif %}
+      {% endblock %}
+    </article>
+  </div>
+  {% else %}
+  <section class="panel empty-desk"><h2>{% if alerts %}{% t 'feed.empty' %}{% else %}{% t 'notes.empty' %}{% endif %}</h2></section>
+  {% endif %}
+  {% if demo %}<p class="example">{% t 'dash.demo' %}</p>{% endif %}
+</div>
+{% endblock %}
+{% block scripts %}{{ block.super }}<script defer src="{% static 'js/bulletins.js' %}"></script>{% endblock %}

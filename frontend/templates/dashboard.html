@@ -1,31 +1,142 @@
 {% extends "base.html" %}
 {% load static ui %}
-{% block title %}{% t "nav.dashboard" %} · AlgaSat{% endblock %}
-{% block head %}{% if items %}{% include "parts/map_head.html" %}{% endif %}{% endblock %}
-{% block content %}
-<div class="wrap workspace">
-  <header class="page-header heading-row">
-    <div><h1>{% t "nav.dashboard" %}</h1><p>{% t "dash.intro" %}</p></div>
-    {% if items and items|length < active_plan.zones %}<a class="btn" href="{% url 'zone_add' %}">{% include "parts/icon.html" with icon="plus" %}{% t "zone.add" %}</a>{% endif %}
-  </header>
-  {% if not workspace.setup_complete and items %}<p class="notice"><a href="{% url 'setup' %}?step=channels">{% t "setup.resume" %}</a></p>{% endif %}
+{% block title %}{% t 'dash.title' %} · AlgaSat{% endblock %}
+{% block body_class %}dashboard{% endblock %}
+{% block head %}
+  {% if items and not prefs and not library and not timeline %}{% include 'parts/map_head.html' %}{% endif %}
+  <link rel="stylesheet" href="{% static 'css/dashboard.css' %}?v=zones1">
+{% endblock %}
+{% block header %}
+<aside class="rail" id="rail"{% if demo %} data-demo{% endif %}>
+  <a class="dash-brand" href="{% url 'home' %}"><img src="{% static 'img/seaweed.svg' %}" width="43" height="43" alt="">AlgaSat</a>
+  <nav aria-label="{% t 'nav.main' %}">
+    <a href="{{ dashboard_url }}"{% if not library and not manage and not timeline and not archive and not alerts and not prefs %} aria-current="page"{% endif %}>{% include 'parts/icon.html' with icon='grid' %}{% t 'dash.title' %}</a>
+    <a href="{{ reports_url }}"{% if library %} aria-current="page"{% endif %}>{% include 'parts/icon.html' with icon='report' %}{% t 'dash.reports' %}</a>
+    <a href="{{ zones_url }}"{% if manage %} aria-current="page"{% endif %}>{% include 'parts/icon.html' with icon='pin' %}{% t 'nav.dashboard' %}</a>
+    {% if items %}
+    <a href="{% if active_plan.history %}{{ history_url }}{% else %}{% url 'pricing' %}{% endif %}"{% if timeline %} aria-current="page"{% endif %}>{% include 'parts/icon.html' with icon='trend' %}{% t 'dash.history' %}</a>
+    {% endif %}
+    <a id="bulletins" href="{{ bulletins_url }}"{% if archive %} aria-current="page"{% endif %}>{% include 'parts/icon.html' with icon='report' %}{% t 'dash.bulletins' %}</a>
+    <a href="{{ alerts_url }}"{% if alerts %} aria-current="page"{% endif %}>{% include 'parts/icon.html' with icon='bell' %}{% t 'dash.alerts' %}<b class="alert-count" {% if not alert_count %}hidden{% endif %}>{{ alert_count }}</b></a>
+    <hr>
+    <a href="{{ settings_url }}"{% if prefs %} aria-current="page"{% endif %}>{% include 'parts/icon.html' with icon='gear' %}{% t 'dash.settings' %}</a>
+  </nav>
+  {% if active_plan %}<a class="usage" href="{% if demo %}{% url 'pricing' %}{% else %}{% url 'account' %}#subscription{% endif %}">
+    <strong>{% t 'dash.plan' plan=active_plan.name %}</strong>
+    {% if items|length == 1 %}{% t 'dash.single' limit=active_plan.zones %}{% else %}{% t 'dash.usage' count=items|length limit=active_plan.zones %}{% endif %}
+    <progress value="{{ items|length }}" max="{{ active_plan.zones }}" aria-label="{% t 'dash.list' %}"></progress>
+  </a>{% endif %}
+</aside>
+<button class="scrim" aria-label="{% t 'dash.menu' %}" hidden></button>
+<header class="dash-bar">
+  <button class="rail-toggle" aria-expanded="false" aria-controls="rail" aria-label="{% t 'dash.menu' %}">{% include 'parts/icon.html' with icon='menu' %}</button>
   {% if items %}
-    <div class="map-layout">
-      <section class="surface ledger" aria-labelledby="zones-title">
-        <header><h2 id="zones-title">{% t "dash.list" %}</h2><bdi>{{ items|length }} / {{ active_plan.zones }}</bdi></header>
-        {% include "parts/zone_list.html" %}
-        {% if items|length >= active_plan.zones %}<p class="ledger-note">{% t "dash.limit" %} <a href="{% url 'pricing' %}">{% t "nav.pricing" %}</a></p>{% endif %}
-        <a class="map-jump" href="#map-panel">{% t "dash.map_link" %} {% include "parts/icon.html" with icon="down" %}</a>
-      </section>
-      {% include "parts/map.html" %}
+  <details class="region" data-dashboard="{{ dashboard_url }}">
+    <summary>{% include 'parts/icon.html' with icon='pin' %}{% t region_key %}<i></i></summary>
+    <div class="drop">
+      <button data-fit>{% t 'map.fit' %}</button>
+      {% for item in items %}<button data-pick="{{ forloop.counter0 }}">{{ item.zone.name }}</button>{% endfor %}
     </div>
-  {% else %}
-    <section class="surface empty stack">
-      <img class="empty-art" src="{% static 'img/realistic/03-coastal-zone.webp' %}" alt="" width="1536" height="1024" decoding="async">
-      <h2>{% t "dash.empty" %}</h2><p>{% t "dash.empty_detail" %}</p>
-      <a class="btn" href="{% url 'setup' %}">{% include "parts/icon.html" with icon="plus" %}{% t "zone.add" %}</a>
+  </details>
+  {% else %}<strong>{% t 'dash.morocco' %}</strong>{% endif %}
+  <form method="post" action="{% url 'language' %}">
+    {% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
+    <button name="language" value="{% if lang == 'fr' %}ar{% else %}fr{% endif %}">{% include 'parts/icon.html' with icon='globe' %}{% t 'nav.language' %}</button>
+  </form>
+  <details id="alerts">
+    <summary aria-label="{% t 'dash.alerts' %}" {% if flagged %}class="flagged"{% endif %}>{% include 'parts/icon.html' with icon='bell' %}</summary>
+    <div class="drop">
+      {% for item in alert_entries %}<a data-alert="{{ item.index }}" {% if not item.zone.alerts_enabled %}hidden{% endif %} href="{% if demo %}{{ dashboard_url }}#zones{% else %}{% url 'zone' item.zone.pk %}{% endif %}" {% if demo %}data-pick="{{ item.index }}"{% endif %}>{{ item.zone.name }} · {% with key='status.'|add:item.status %}{% t key %}{% endwith %}</a>{% endfor %}
+      <p {% if flagged %}hidden{% endif %}>{% t 'dash.noalerts' %}</p>
+    </div>
+  </details>
+  <details class="profile">
+    <summary><b>{% if avatar %}<img style="width:100%;height:100%;border-radius:50%" src="data:image/jpeg;base64,{{ avatar }}" alt="">{% else %}{{ initials }}{% endif %}</b><span>{{ client_name }}<small>{{ organisation }}</small></span><i></i></summary>
+    <div class="drop">
+      {% if demo %}<a href="{% url 'login' %}">{% t 'nav.login' %}</a>
+      {% else %}<a href="{{ settings_url }}"{% if prefs %} aria-current="page"{% endif %}>{% t 'nav.account' %}</a>
+      <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button>{% t 'nav.logout' %}</button></form>{% endif %}
+    </div>
+  </details>
+</header>
+{% endblock %}
+{% block content %}
+<div class="desk">
+  <div class="dash-heading">
+    <div>
+      <h1>{% t 'dash.title' %}</h1>
+      <p>{% if demo %}{% t 'dash.demo' %} · {{ latest|date:"j b Y" }} {% if lang == 'fr' %}à{% endif %} 09:30{% elif latest %}{% t 'dash.latest' %} {{ latest|date:"j F Y" }}{% else %}{% t 'dash.intro' %}{% endif %}</p>
+    </div>
+    <div class="dash-actions">
+      <a class="btn outline" href="{% url 'contact' %}?service=report">{% include 'parts/icon.html' with icon='report' %}{% t 'co.report' %}</a>
+      <a class="btn" href="{% if not items %}{% url 'setup' %}{% elif items|length < active_plan.zones %}{% url 'zone_add' %}{% else %}{% url 'pricing' %}{% endif %}">{% include 'parts/icon.html' with icon='plus' %}{% t 'co.monitor' %}</a>
+    </div>
+  </div>
+  {% if items %}
+  {% if not demo and not workspace.setup_complete %}<p class="notice"><a href="{% url 'setup' %}?step=channels">{% t "setup.resume" %}</a></p>{% endif %}
+  <div class="dash-grid">
+    <section class="zones panel" id="zones">
+      <header><h2>{% t 'dash.list' %}</h2><b>{{ items|length }} / {{ active_plan.zones }}</b></header>
+      <ol>
+        {% for item in items %}
+        <li class="signal-{{ item.status }}">
+          <button data-zone="{{ forloop.counter0 }}" aria-pressed="{% if forloop.first %}true{% else %}false{% endif %}">
+            <b class="number">{{ forloop.counter }}</b>
+            <span><strong dir="auto">{{ item.zone.name }}</strong>
+              <span class="signal">{% if item.status == 'priority' %}{% t 'dash.priority' %}{% else %}{% with key='status.'|add:item.status %}{% t key %}{% endwith %}{% endif %}</span>
+              {% if item.last %}<small><bdi class="measure">{{ item.last.chlorophyll|decimal }} mg/m³</bdi>{% if item.age %} · {% t 'zone.age' days=item.age %}{% endif %}</small>{% endif %}
+            </span>
+          </button>
+          <a href="{% if demo %}#history{% else %}{% url 'zone' item.zone.pk %}{% endif %}" aria-label="{{ item.zone.name }}" {% if demo %}data-pick="{{ forloop.counter0 }}"{% endif %}><i></i></a>
+        </li>
+        {% endfor %}
+      </ol>
     </section>
+    {% include "parts/dashboard_map.html" %}
+  </div>
+  {{ map_data|json_script:"dashboard-data" }}
+  {% else %}
+  <section class="panel empty-desk">
+    <h2>{% t 'dash.empty' %}</h2><p>{% t 'dash.empty_detail' %}</p>
+  </section>
   {% endif %}
+  <div class="dash-lower">
+  <section class="panel reports" id="reports">
+    <header>
+      <h2>{% include 'parts/icon.html' with icon='report' %}{% t 'dash.sites' %}</h2>
+      {% if reports %}<a class="all-reports" href="{{ reports_url }}">{% t 'dash.all' %} {% include 'parts/icon.html' with icon='arrow' %}</a>{% endif %}
+    </header>
+    {% include 'parts/site_reports.html' with entries=reports|slice:":3" %}
+    <a class="btn outline" href="{% url 'contact' %}?service=report">{% include 'parts/icon.html' with icon='plus' %}{% t 'co.ask' %}</a>
+  </section>
+  {% if items and active_plan.history %}
+  <section class="panel history" id="history">
+    <header>
+      <h2>{% include 'parts/icon.html' with icon='trend' %}<span>{% t 'dash.chl' %} · <bdi id="station">{{ items.0.zone.name }}</bdi></span></h2>
+      <strong id="reading" dir="ltr"></strong>
+      <div class="ranges">
+        <button data-days="7" aria-pressed="false">{% t 'dash.days' count=7 %}</button>
+        <button data-days="30" aria-pressed="true">{% t 'dash.days' count=30 %}</button>
+        <button data-days="60" aria-pressed="false">{% t 'dash.days' count=60 %}</button>
+      </div>
+    </header>
+    <div class="keys"><span>{% t 'dash.chl' %}</span><span>{% t 'home.chart_band' %}</span></div>
+    <div class="plot">
+      <canvas role="img" aria-label="{% t 'dash.chl' %}"></canvas>
+      <p hidden>{% t 'zone.history_empty' %}</p>
+      <button hidden>{% t 'action.retry' %}</button>
+    </div>
+  </section>
+  {% endif %}
+  </div>
 </div>
 {% endblock %}
-{% block scripts %}{% if items %}{% include "parts/map_scripts.html" %}{% endif %}{% endblock %}
+{% block footer %}{% endblock %}
+{% block scripts %}
+{% if items and not prefs and not library and not timeline %}<script defer src="{% static 'vendor/leaflet.js' %}"></script>{% endif %}
+{% if items and not prefs and not library and not archive and not alerts and active_plan.history and not manage %}
+<script defer src="{% static 'vendor/chart.js' %}"></script>
+<script defer src="{% static 'js/reading-chart.js' %}"></script>
+{% endif %}
+<script defer src="{% static 'js/dashboard.js' %}?v=alerts1"></script>
+{% endblock %}

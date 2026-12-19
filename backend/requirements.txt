@@ -1,1 +1,6 @@
 Django>=5.2,<5.3
+fpdf2>=2.9,<3
+Pillow>=10
+tzdata
+uharfbuzz>=0.40,<1
+brotli>=1.1,<2
