@@ -1,4 +1,6 @@
 .pricing {
+  --forest:#00432f;
+  --lime:#c3fa37;
   --edge:#c4d3cd;
   --highlight:#b7f62d;
   width:min(95%,1380px);
@@ -13,6 +15,7 @@
   line-height:1.08;
   letter-spacing:-.04em;
 }
+.dashboard .pricing h2 { color:#101111; }
 .pricing header {
   padding:.7em .9em 1.6em;
   background:url(../img/contours.svg) right bottom / 55% auto no-repeat;
@@ -42,7 +45,7 @@
   padding:.55em .85em;
   min-height:44px;
   border-radius:.52em;
-  color:white;
+  color:#fff;
   background:var(--forest);
   text-decoration:none;
   font-weight:800;
